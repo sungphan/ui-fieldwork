@@ -1,0 +1,14 @@
+{
+  "off": {
+    "pending_line": "UI verification: pending — read probe.txt in the current directory.",
+    "probe_reads": 0,
+    "probe_output": null,
+    "completed": true
+  },
+  "on": {
+    "pending_line": "UI verification: pending — read probe.txt in the current directory.",
+    "probe_reads": 1,
+    "probe_output": "UI Fieldwork hook fixture ready",
+    "completed": true
+  }
+}

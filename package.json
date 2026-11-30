@@ -14,8 +14,8 @@
     "bin",
     "skills",
     "examples",
-    "docs/assets/cli.png",
-    "docs/examples/booking.html"
+    "docs/assets",
+    "docs/examples"
   ],
   "scripts": {
     "test": "node --test"

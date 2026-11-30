@@ -116,6 +116,8 @@ When the assistant ends its handoff with a plain-text `UI verification: pending 
 3. Implement the flow and its relevant loading, error, empty, and recovery states.
 4. Inspect the rendered interface, exercise the changed behavior, and report the checks performed.
 
+The skill also asks the agent to check the full keyboard entry and correction path, preserve context across related steps, and distinguish pending work from confirmed success. For interface copy, it favors familiar words, clear action labels and claims supported by the product’s actual behavior. Keep enough information to explain decisions and consequences.
+
 See the [skill instructions](skills/ui-fieldwork/SKILL.md) for the complete workflow.
 
 ## Worked example: booking recovery
@@ -131,6 +133,8 @@ See the [skill instructions](skills/ui-fieldwork/SKILL.md) for the complete work
 Open the [standalone booking demo](docs/examples/booking.html) locally. It simulates slot availability in the browser. The checks above verify the demo flow.
 
 ## Evaluation
+
+The results below describe earlier skill snapshots and targeted follow-ups. They do not evaluate every instruction in the current skill. Recent guidance on form entry, IME handling, status announcements and plain-language copy has not yet had a fresh A/B evaluation. Installer and hook tests check tooling behavior, not usability or writing quality.
 
 ### English onboarding dashboard
 

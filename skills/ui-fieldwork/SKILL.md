@@ -1,10 +1,10 @@
 ---
-name: ui-craft
+name: ui-fieldwork
 description: Design, build, redesign, or audit user-facing interfaces on web and native platforms with product-specific art direction and runtime verification. Use for UI/UX work on any screen, page, component, or workflow, including requests to fix generic AI-looking design.
 license: MIT
 ---
 
-# UI Craft
+# UI Fieldwork
 
 Work from the user's project and preserve its interaction conventions unless the requested change calls for revisiting them. This skill covers brief, design, implementation, and review. Use existing project tools and design assets.
 

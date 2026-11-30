@@ -7,11 +7,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const installer = fileURLToPath(new URL('../bin/install.mjs', import.meta.url));
-const hook = fileURLToPath(new URL('../skills/ui-craft/scripts/codex-stop.mjs', import.meta.url));
+const hook = fileURLToPath(new URL('../skills/ui-fieldwork/scripts/codex-stop.mjs', import.meta.url));
 const maintenanceHook = new URL('../maintenance/codex-roadmap.mjs', import.meta.url);
 
 test('maintenance hook supplies guardrails with or without a private roadmap', async () => {
-  const cwd = await mkdtemp(join(tmpdir(), 'ui-craft-maintenance-'));
+  const cwd = await mkdtemp(join(tmpdir(), 'ui-fieldwork-maintenance-'));
   try {
     const directory = join(cwd, 'maintenance');
     const script = join(directory, 'codex-roadmap.mjs');
@@ -38,7 +38,7 @@ test('maintenance hook supplies guardrails with or without a private roadmap', a
 
 test('installs one complete skill for each client and preserves an existing install', async () => {
   const license = await readFile(new URL('../LICENSE', import.meta.url), 'utf8');
-  const cwd = await mkdtemp(join(tmpdir(), 'ui-craft-'));
+  const cwd = await mkdtemp(join(tmpdir(), 'ui-fieldwork-'));
   try {
     for (const [client, directory] of [
       ['codex', '.agents'],
@@ -58,10 +58,10 @@ test('installs one complete skill for each client and preserves an existing inst
       await mkdir(project);
       const result = spawnSync(process.execPath, args, { cwd: project, encoding: 'utf8' });
       assert.equal(result.status, 0, result.stderr);
-      const skill = join(project, directory, 'skills', 'ui-craft');
+      const skill = join(project, directory, 'skills', 'ui-fieldwork');
       const entry = join(skill, 'SKILL.md');
       const markdown = await readFile(entry, 'utf8');
-      assert.match(markdown, /^---\nname: ui-craft\n/);
+      assert.match(markdown, /^---\nname: ui-fieldwork\n/);
       assert.equal(await readFile(join(skill, 'LICENSE'), 'utf8'), license);
       for (const [, reference] of markdown.matchAll(/\]\((references\/[^)]+)\)/g)) {
         assert.ok((await readFile(join(skill, reference), 'utf8')).length);
@@ -77,10 +77,44 @@ test('installs one complete skill for each client and preserves an existing inst
   }
 });
 
+test('global installs use the agent user directory instead of the current project', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'ui-fieldwork-global-'));
+  try {
+    for (const [client, path] of [
+      ['codex', '.agents/skills'],
+      ['claude', '.claude/skills'],
+      ['gemini', '.gemini/skills'],
+      ['cursor', '.cursor/skills'],
+      ['copilot', '.copilot/skills'],
+      ['opencode', 'config/opencode/skills'],
+      ['windsurf', '.agents/skills'],
+      ['kiro', '.kiro/skills'],
+      ['amp', 'config/agents/skills'],
+      ['zed', '.agents/skills'],
+      ['shared', '.agents/skills'],
+    ]) {
+      const home = join(cwd, client);
+      await mkdir(home);
+      const env = { ...process.env, HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: join(home, 'config') };
+      const args = [installer, 'install', client, '--global'];
+      const result = spawnSync(process.execPath, args, { cwd, env, encoding: 'utf8' });
+      assert.equal(result.status, 0, result.stderr);
+      const skill = join(home, path, 'ui-fieldwork', 'SKILL.md');
+      assert.match(await readFile(skill, 'utf8'), /^---\nname: ui-fieldwork\n/);
+      assert.equal(spawnSync(process.execPath, args, { cwd, env }).status, 1);
+    }
+    await assert.rejects(access(join(cwd, '.agents')), { code: 'ENOENT' });
+    assert.equal(spawnSync(process.execPath, [installer, 'install', 'codex', '--unknown'], { cwd }).status, 1);
+    assert.equal(spawnSync(process.execPath, [installer], { cwd }).status, 1);
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
+
 test('installs when the skills directory is writable and its parent is read-only', {
   skip: process.platform === 'win32' || process.getuid?.() === 0,
 }, async () => {
-  const cwd = await mkdtemp(join(tmpdir(), 'ui-craft-permissions-'));
+  const cwd = await mkdtemp(join(tmpdir(), 'ui-fieldwork-permissions-'));
   const parent = join(cwd, '.agents');
   try {
     const skills = join(parent, 'skills');
@@ -91,7 +125,7 @@ test('installs when the skills directory is writable and its parent is read-only
       encoding: 'utf8',
     });
     assert.equal(result.status, 0, result.stderr);
-    await access(join(skills, 'ui-craft', 'SKILL.md'));
+    await access(join(skills, 'ui-fieldwork', 'SKILL.md'));
   } finally {
     await chmod(parent, 0o755);
     await rm(cwd, { recursive: true, force: true });
@@ -99,7 +133,7 @@ test('installs when the skills directory is writable and its parent is read-only
 });
 
 test('an interrupted copy leaves the install path free for a retry', async () => {
-  const cwd = await mkdtemp(join(tmpdir(), 'ui-craft-interrupt-'));
+  const cwd = await mkdtemp(join(tmpdir(), 'ui-fieldwork-interrupt-'));
   try {
     const preload = join(cwd, 'interrupt.mjs');
     await writeFile(preload, `
@@ -115,7 +149,7 @@ test('an interrupted copy leaves the install path free for a retry', async () =>
     const args = [installer, 'install', 'codex'];
     const interrupted = spawnSync(process.execPath, ['--import', preload, ...args], { cwd });
     assert.equal(interrupted.status, 130);
-    const skill = join(cwd, '.agents', 'skills', 'ui-craft');
+    const skill = join(cwd, '.agents', 'skills', 'ui-fieldwork');
     await assert.rejects(access(skill), { code: 'ENOENT' });
 
     const retry = spawnSync(process.execPath, args, { cwd, encoding: 'utf8' });

@@ -1,6 +1,6 @@
 # Evaluation briefs
 
-Run each brief in a small fixture against a baseline agent configuration and again with UI Craft. Use the same model, brief, fixtures, tool access, and time budget. Review anonymized outputs when possible. Keep screenshots and record each criterion as met, unmet, or unverified with evidence.
+Run each brief in a small fixture against a baseline agent configuration and again with UI Fieldwork. Use the same model, brief, fixtures, tool access, and time budget. Review anonymized outputs when possible. Keep screenshots and record each criterion as met, unmet, or unverified with evidence.
 
 ## Matching checks to the task
 

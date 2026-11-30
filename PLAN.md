@@ -1,4 +1,4 @@
-# UI Craft v1
+# UI Fieldwork v1
 
 1. Author one standalone Agent Skill for design, implementation, and audit. Extract principles from the reviewed sources and define where they apply.
 2. Add a project-local npm installer for the shared skill directory. Defer plugin and extension distribution.
@@ -9,4 +9,4 @@ Publication follows Git review, a package-name availability check, and live tria
 
 For changes to the skill or its tooling, see the [repository maintenance hook](maintenance/README.md).
 
-After publication, document the real Git source for `npx skills add OWNER/REPO --skill ui-craft` and the final npm package name for `npx ui-craft-skill install <target>`.
+After publication, document the real Git source for `npx skills add OWNER/REPO --skill ui-fieldwork` and the final npm package name for `npx ui-fieldwork install <target>`.

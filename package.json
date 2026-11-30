@@ -1,5 +1,5 @@
 {
-  "name": "ui-craft-skill",
+  "name": "ui-fieldwork",
   "version": "0.1.0",
   "description": "A standalone design, build, and verification skill for coding agents",
   "license": "MIT",
@@ -8,12 +8,14 @@
     "node": ">=22"
   },
   "bin": {
-    "ui-craft-skill": "bin/install.mjs"
+    "ui-fieldwork": "bin/install.mjs"
   },
   "files": [
     "bin",
     "skills",
-    "examples"
+    "examples",
+    "docs/assets/cli.png",
+    "docs/examples/booking.html"
   ],
   "scripts": {
     "test": "node --test"

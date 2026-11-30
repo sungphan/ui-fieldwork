@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Booking example</title>
+<style>
+  body{margin:0;background:#f2f5f2;color:#172721;font:1rem/1.5 system-ui,sans-serif}
+  main{max-width:36rem;margin:auto;padding:2rem 1rem}
+  h1{margin:.2em 0 .5em;font-size:2rem}
+  form{display:grid;gap:1rem;background:white;border:1px solid #c6d6ce;padding:1rem;border-radius:.65rem}
+  label{display:grid;gap:.35rem;font-weight:600}
+  input,select,button{font:inherit;min-height:2.75rem;border-radius:.3rem;padding:0 .65rem;border:1px solid #60766b;min-width:0}
+  button{background:#17473a;color:white;cursor:pointer}
+  :focus-visible{outline:3px solid #0b7560;outline-offset:3px}
+  #feedback{margin:0}
+  #feedback:empty{display:none}
+</style>
+<main>
+  <h1>Book a studio visit</h1>
+  <p>Tuesday, December 1 · Asia/Ho Chi Minh time (UTC+7)</p>
+  <form>
+    <label>Name <input name="name" autocomplete="name" required></label>
+    <label>Time <select name="slot" aria-describedby="feedback"><option>09:00</option><option>10:30</option></select></label>
+    <p id="feedback" role="status"></p>
+    <button>Confirm booking</button>
+  </form>
+</main>
+<script>
+  const form = document.querySelector('form');
+  const slot = form.elements.slot;
+  const feedback = document.querySelector('#feedback');
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (slot.value === '09:00') {
+      slot.options[0].disabled = true;
+      slot.value = '10:30';
+      feedback.textContent = '09:00 is no longer available. Choose another time to continue.';
+      slot.focus();
+      return;
+    }
+    feedback.textContent = `Booked for ${slot.value} (UTC+7).`;
+  });
+</script>
+</html>

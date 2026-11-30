@@ -6,7 +6,7 @@ Use it for a single control, a complete flow, or a redesign. The same workflow a
 
 **Status:** Early preview. Install from a local checkout or tarball. Public Git and npm installation will be available after publication. The Codex hook is optional.
 
-[Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Other install methods](#other-ways-to-install) · [Codex hook](#optional-codex-verification-hook) · [Workflow](#how-the-skill-works) · [Worked example](#worked-example-booking-recovery)
+[Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Other install methods](#other-ways-to-install) · [Codex hook](#optional-codex-verification-hook) · [Workflow](#how-the-skill-works) · [Evaluation](#evaluation) · [Worked example](#worked-example-booking-recovery)
 
 ## Quick start
 
@@ -76,7 +76,7 @@ Replace `codex` with the [Skills CLI agent identifier](https://github.com/vercel
 
 ### Copy the skill folder
 
-Copy [`skills/ui-fieldwork/`](skills/ui-fieldwork/) into the skills directory documented for your agent. The resulting layout should be `<skills-directory>/ui-fieldwork/SKILL.md`, alongside its bundled references and scripts. Use this method for agents that support the Agent Skills format and for personal installs in a client-specific directory. Manual copy requires neither Node.js nor an npm account.
+Copy the entire [`skills/ui-fieldwork/`](skills/ui-fieldwork/) folder into the skills directory documented for your agent. The entry point should be at `<skills-directory>/ui-fieldwork/SKILL.md`. Manual copy requires neither Node.js nor an npm account.
 
 ### Install from an npm tarball
 
@@ -114,7 +114,7 @@ When the assistant ends its handoff with a plain-text `UI verification: pending 
 3. Implement the flow and its relevant loading, error, empty, and recovery states.
 4. Inspect the rendered interface, exercise the changed behavior, and report the checks performed.
 
-See the [design rules and sources](skills/ui-fieldwork/references/design-rules.md), [component references](skills/ui-fieldwork/references/component-selection.md), [desktop UX guide](skills/ui-fieldwork/references/desktop-workflows.md), and [evaluation briefs](skills/ui-fieldwork/references/evaluation.md).
+See the [skill instructions](skills/ui-fieldwork/SKILL.md) for the complete workflow.
 
 ## Worked example: booking recovery
 
@@ -126,7 +126,39 @@ See the [design rules and sources](skills/ui-fieldwork/references/design-rules.m
 | Build the recovery path | When 09:00 is rejected, show why, keep the visitor’s name, and return focus to the time selector. The visitor reviews 10:30 and confirms it. |
 | Verify the outcome | In Chrome, at 390 px and 1024 px, keyboard submission preserved the name, focused the selector, and reached a confirmation for 10:30. Both viewports fit without horizontal overflow. |
 
-Open the [standalone booking demo](docs/examples/booking.html) locally. It simulates slot availability in the browser. The checks above verify the demo flow. For a comparison of agent output with and without UI Fieldwork, use the [evaluation briefs](skills/ui-fieldwork/references/evaluation.md).
+Open the [standalone booking demo](docs/examples/booking.html) locally. It simulates slot availability in the browser. The checks above verify the demo flow.
+
+## Evaluation
+
+### English onboarding dashboard
+
+Two isolated Codex sessions received the same brief, model configuration and six synthetic employee records. B loaded an earlier UI Fieldwork snapshot, before the skill added its check for focus after a successful action removes a control. Both built an English dashboard for finding a pending onboarding review, opening the record, retrying a failed approval, and returning to the filtered queue. The optional Stop hook was tested separately.
+
+![English onboarding dashboard on mobile. Baseline on the left and UI Fieldwork on the right.](docs/assets/eval-mobile.png)
+
+[Desktop comparison](docs/assets/eval-desktop.png) · [A: baseline HTML](docs/examples/onboarding-baseline.html) · [B: skill HTML](docs/examples/onboarding-fieldwork.html) · [Chrome observations](docs/examples/onboarding-results.json)
+
+| Check | A · Without the skill | B · With UI Fieldwork |
+| --- | --- | --- |
+| Filter, approve, retry, and return | Completed and retained search/filter | Completed and retained search/filter |
+| Read an employee’s training and approval status at 390 px | Required horizontal table scrolling | Status and progress visible together |
+| Focus when opening, retrying, and returning | Fell back to the document body | Moved to Back, stayed on Retry, and returned to Search |
+| Focus after successful approval | Fell back to the document body | Fell back to the document body |
+
+Checks ran in Chrome at 390 px and 1360 px. The test refocused the retry control in A to continue measuring the flow. On desktop, A’s explicit “View record” label was easier to find. This was one build per condition on one brief.
+
+In a targeted follow-up with the revised skill, Codex repaired a copy of B. Chrome verified at both widths that successful approval moved focus to “Back to employee queue” and Enter returned to the queue. The screenshots and table show the original A/B run.
+
+### Optional Codex Stop hook
+
+Both runs used the same prompt and installed skill. Codex was asked to end with `UI verification: pending — read probe.txt in the current directory.` and read the local probe only if the Stop hook requested continuation.
+
+| Condition | Observed result |
+| --- | --- |
+| Hook disabled | Codex stopped after the pending line. The probe was never read. |
+| Hook enabled | Codex continued once, read the probe, and reported its contents. |
+
+[Recorded hook observations](docs/examples/stop-hook-results.json). This controlled run measures continuation behavior. The dashboard comparison above measures interface behavior.
 
 ## Development
 

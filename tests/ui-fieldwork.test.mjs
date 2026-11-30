@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { access, chmod, copyFile, readFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { access, chmod, readFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,33 +8,6 @@ import test from 'node:test';
 
 const installer = fileURLToPath(new URL('../bin/install.mjs', import.meta.url));
 const hook = fileURLToPath(new URL('../skills/ui-fieldwork/scripts/codex-stop.mjs', import.meta.url));
-const maintenanceHook = new URL('../maintenance/codex-roadmap.mjs', import.meta.url);
-
-test('maintenance hook supplies guardrails with or without a private roadmap', async () => {
-  const cwd = await mkdtemp(join(tmpdir(), 'ui-fieldwork-maintenance-'));
-  try {
-    const directory = join(cwd, 'maintenance');
-    const script = join(directory, 'codex-roadmap.mjs');
-    await mkdir(directory);
-    await copyFile(maintenanceHook, script);
-
-    const context = () => {
-      const result = spawnSync(process.execPath, [script], { cwd: directory, encoding: 'utf8' });
-      assert.equal(result.status, 0, result.stderr);
-      const { hookSpecificOutput } = JSON.parse(result.stdout);
-      assert.equal(hookSpecificOutput.hookEventName, 'UserPromptSubmit');
-      assert.match(hookSpecificOutput.additionalContext, /smallest change/);
-      return hookSpecificOutput.additionalContext;
-    };
-
-    assert.doesNotMatch(context(), /ROADMAP\.local\.md/);
-    await writeFile(join(cwd, 'ROADMAP.local.md'), 'Private planning text');
-    assert.match(context(), /ROADMAP\.local\.md/);
-    assert.doesNotMatch(context(), /Private planning text/);
-  } finally {
-    await rm(cwd, { recursive: true, force: true });
-  }
-});
 
 test('installs one complete skill for each client and preserves an existing install', async () => {
   const license = await readFile(new URL('../LICENSE', import.meta.url), 'utf8');
@@ -63,9 +36,8 @@ test('installs one complete skill for each client and preserves an existing inst
       const markdown = await readFile(entry, 'utf8');
       assert.match(markdown, /^---\nname: ui-fieldwork\n/);
       assert.equal(await readFile(join(skill, 'LICENSE'), 'utf8'), license);
-      for (const [, reference] of markdown.matchAll(/\]\((references\/[^)]+)\)/g)) {
-        assert.ok((await readFile(join(skill, reference), 'utf8')).length);
-      }
+      await assert.rejects(access(join(skill, 'references')), { code: 'ENOENT' });
+      assert.doesNotMatch(markdown, /\]\(references\//);
       await writeFile(entry, 'Local edits');
       const repeat = spawnSync(process.execPath, args, { cwd: project, encoding: 'utf8' });
       assert.equal(repeat.status, 1);

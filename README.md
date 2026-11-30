@@ -85,15 +85,43 @@ Copy the entire [`skills/ui-fieldwork/`](skills/ui-fieldwork/) folder into the s
 Run `npm pack` in the UI Fieldwork checkout. Then run this from the target project, substituting the absolute path to the tarball. Append `install <target> --global` or `install <target> --project` to bypass the menu.
 
 ```sh
-npm exec --package="/absolute/path/ui-fieldwork-0.1.3.tgz" -- ui-fieldwork
+npm exec --package="/absolute/path/ui-fieldwork-0.1.4.tgz" -- ui-fieldwork
 ```
+
+## Check versions and update
+
+Use `@latest` to run the newest published CLI. These commands describe the CLI in this checkout; they become available through npx after it is published.
+
+```sh
+npx ui-fieldwork@latest --version
+npx ui-fieldwork@latest status codex --project
+npx ui-fieldwork@latest check-update codex --project
+npx ui-fieldwork@latest update codex --project
+```
+
+Replace `codex` with any installer target in the agent table, or use `--global` for a user-level install. `--version` reports the CLI version. `status` reports the installed skill version, path and whether its content differs from its install record. `check-update` reads npm’s latest version without changing files. Different versions do not always mean an upgrade: a local checkout may be ahead of npm.
+
+`update` installs the skill bundled with the CLI you run. It verifies the copied content, records the version and keeps the previous folder in a hidden backup directory outside the agent’s skills directory. It does not modify your agent configuration or hook entries. A successful update changes the files at the existing install path; no manual removal or reinstall is needed. Open a fresh agent session to load them.
+
+| Installation method | Update path |
+| --- | --- |
+| npm/npx copy, project or global | Run `npx ui-fieldwork@latest update <target>` with the original scope. |
+| Local checkout installer | Run `node "/path/to/ui-fieldwork/bin/install.mjs" update <target>` with the original scope, after updating that checkout. |
+| npm tarball installer | Run `npm exec --package="/absolute/path/to/new.tgz" -- ui-fieldwork update <target>` with the original scope. This uses the specified tarball, not npm latest. |
+| Manual or older copy | `status` reports an unknown version. If content matches the incoming skill, `update` can record it. Otherwise review your files, then add `--replace-local` to replace them with a backup. |
+| Skills CLI | Use `npx skills check` and `npx skills update ui-fieldwork -p` (project) or `-g` (global). UI Fieldwork defers to that manager when its lockfile records this skill. |
+| Symlink | `status` shows the resolved source. Update that source using its owner (for example, a Git checkout). UI Fieldwork does not replace the link or pull an arbitrary repository. All links to that source see its new files. |
+
+For a modified copy, `update` stops before writing unless `--replace-local` is present. The backup path is printed after a successful replacement. A failed ordinary swap restores the original folder. If the process is forcibly stopped during replacement, an update lock may remain: check that no updater is running, locate the backup under the parent of the skills directory, restore it if the target is missing, then remove the lock before retrying. Do not remove a lock while another updater is running.
+
+Updates need write permission on the skills directory and, to retain a backup, its parent. A network failure during `check-update` changes nothing. Skills copied or linked through another tool may not have a known package version; `unknown` is explicit rather than a guess. Content matching is checked separately from version numbers. UI Fieldwork does not automatically update running sessions or all projects on your computer.
 
 ## Troubleshooting
 
 - **Updating from UI Craft:** Previous previews used the `ui-craft` skill folder. Back it up outside the agent’s skill directories before installing `ui-fieldwork`. If you enabled the Codex hook, update the command to point to the new folder.
 
 - **Skill missing:** Check for `ui-fieldwork/SKILL.md` under the target directory in the [agent table](#agent-compatibility). Open a fresh session at the project root and ask the agent to use `ui-fieldwork`.
-- **Install reports an existing folder:** The installer preserves that folder. To update, back it up outside the client's skill directories, then rerun the installer. To uninstall, remove the installed `ui-fieldwork` folder. If you enabled the Codex hook, remove its Stop entry as well.
+- **Install reports an existing folder:** Use the update command above. For legacy or modified copies, review the files before using `--replace-local`. To uninstall, remove the installed `ui-fieldwork` folder. If you enabled the Codex hook, remove its Stop entry as well.
 
 ## Optional Codex verification hook
 
@@ -168,14 +196,15 @@ Both runs used the same prompt and installed skill. Codex was asked to end with 
 
 ## Development
 
-Run `npm test` to validate installer targets and hooks, and `npm pack` to build the distributable. See the [MIT license](LICENSE).
+Run `npm test` to validate installer targets, updates and hooks, and `npm pack` to build the distributable. See the [MIT license](LICENSE).
 
 ### Release to npm
 
-CI runs tests and installs the packed skill on pull requests to `develop` or
-`main`. The npm workflow publishes when a stable GitHub Release is published.
-Its tag must match the version in `package.json` and its commit must be in
-`main` history.
+CI runs tests and verifies installation and actual replacement from the packed tarball on pull requests and pushes to `develop` or `main`. The npm workflow runs the same checks, then publishes that exact tarball when a GitHub Release is published. Its tag must match `package.json`, and its commit must be in `main` history.
+
+Stable releases publish with the `latest` npm tag; prereleases use `next` and need a version such as `0.1.5-beta.1`. Publishing is serialized without canceling an active publish. A stable release must be newer than npm `latest` and cannot be older than the stable version on `main`, so an old queued release cannot move `latest` backward. A prerelease must be newer than npm `next` when that tag exists. Failed reads of the registry or the package version on `main` stop publication. GitHub may replace an older pending run when another queues; canceled runs need review and a manual rerun when appropriate.
+
+Passing ordinary CI does not publish a package. Publish the GitHub Release after merging the version bump and feature into `main`. Consumers then run `npx ui-fieldwork@latest update <target>` to apply the published code to their installed copy.
 
 Before publishing the first release through Actions, configure
 [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) for

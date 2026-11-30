@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm test
+      - name: Install the packed skill
+        shell: bash
+        run: |
+          tarball="$(npm pack --silent --pack-destination "$RUNNER_TEMP")"
+          project="$(mktemp -d)"
+          cd "$project"
+          npm exec --yes --package="$RUNNER_TEMP/$tarball" -- ui-fieldwork install codex --project
+          test -f .agents/skills/ui-fieldwork/SKILL.md

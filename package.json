@@ -1,6 +1,6 @@
 {
   "name": "ui-fieldwork",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A standalone design, build, and verification skill for coding agents",
   "license": "MIT",
   "type": "module",
@@ -19,5 +19,9 @@
   ],
   "scripts": {
     "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sungphan/ui-fieldwork.git"
   }
 }

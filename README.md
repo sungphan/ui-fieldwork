@@ -4,11 +4,13 @@ UI Fieldwork is one portable [Agent Skill](https://agentskills.io/specification)
 
 Use it for a single control, a complete flow, or a redesign. The same workflow applies to web and native products. Component catalogs and design references are optional. Your project and your brief determine the stack, visual direction, and patterns.
 
-**Status:** Early preview. Install from a local checkout or tarball. Public Git and npm installation will be available after publication. The Codex hook is optional.
+**Status:** Early preview. Install from npm, a local checkout, or a tarball. The Codex hook is optional.
 
 [Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Other install methods](#other-ways-to-install) · [Codex hook](#optional-codex-verification-hook) · [Workflow](#how-the-skill-works) · [Evaluation](#evaluation) · [Worked example](#worked-example-booking-recovery)
 
 ## Quick start
+
+Run `npx ui-fieldwork` from your project with Node.js 22 or later. For a local checkout, follow the steps below.
 
 1. Get a local copy of this repository and have Node.js 22 or later available.
 2. Open a terminal at the root of **the project where you want to use UI Fieldwork**.
@@ -18,7 +20,7 @@ Use it for a single control, a complete flow, or a redesign. The same workflow a
 node "/path/to/ui-fieldwork/bin/install.mjs"
 ```
 
-![UI Fieldwork installer showing the agent picker with Codex selected](docs/assets/cli.png)
+![UI Fieldwork installer showing the agent picker with Codex selected](https://raw.githubusercontent.com/sungphan/ui-fieldwork/main/docs/assets/cli.png)
 
 **Project** installs in the current directory. **Global** installs in your user account’s agent directory and does not require administrator privileges. For a Codex project install, this creates `.agents/skills/ui-fieldwork/SKILL.md` in your project. Open a fresh agent session there and name the skill in your prompt.
 
@@ -83,7 +85,7 @@ Copy the entire [`skills/ui-fieldwork/`](skills/ui-fieldwork/) folder into the s
 Run `npm pack` in the UI Fieldwork checkout. Then run this from the target project, substituting the absolute path to the tarball. Append `install <target> --global` or `install <target> --project` to bypass the menu.
 
 ```sh
-npm exec --package="/absolute/path/ui-fieldwork-0.1.0.tgz" -- ui-fieldwork
+npm exec --package="/absolute/path/ui-fieldwork-0.1.1.tgz" -- ui-fieldwork
 ```
 
 ## Troubleshooting
@@ -134,9 +136,9 @@ Open the [standalone booking demo](docs/examples/booking.html) locally. It simul
 
 Two isolated Codex sessions received the same brief, model configuration and six synthetic employee records. B loaded an earlier UI Fieldwork snapshot, before the skill added its check for focus after a successful action removes a control. Both built an English dashboard for finding a pending onboarding review, opening the record, retrying a failed approval, and returning to the filtered queue. The optional Stop hook was tested separately.
 
-![English onboarding dashboard on mobile. Baseline on the left and UI Fieldwork on the right.](docs/assets/eval-mobile.png)
+![English onboarding dashboard on mobile. Baseline on the left and UI Fieldwork on the right.](https://raw.githubusercontent.com/sungphan/ui-fieldwork/main/docs/assets/eval-mobile.png)
 
-[Desktop comparison](docs/assets/eval-desktop.png) · [A: baseline HTML](docs/examples/onboarding-baseline.html) · [B: skill HTML](docs/examples/onboarding-fieldwork.html) · [Chrome observations](docs/examples/onboarding-results.json)
+[Desktop comparison](https://raw.githubusercontent.com/sungphan/ui-fieldwork/main/docs/assets/eval-desktop.png) · [A: baseline HTML](docs/examples/onboarding-baseline.html) · [B: skill HTML](docs/examples/onboarding-fieldwork.html) · [Chrome observations](docs/examples/onboarding-results.json)
 
 | Check | A · Without the skill | B · With UI Fieldwork |
 | --- | --- | --- |

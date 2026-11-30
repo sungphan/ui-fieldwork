@@ -19,11 +19,8 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - run: npm test
-      - name: Install the packed skill
+      - name: Verify the packed skill
         shell: bash
         run: |
           tarball="$(npm pack --silent --pack-destination "$RUNNER_TEMP")"
-          project="$(mktemp -d)"
-          cd "$project"
-          npm exec --yes --package="$RUNNER_TEMP/$tarball" -- ui-fieldwork install codex --project
-          test -f .agents/skills/ui-fieldwork/SKILL.md
+          node scripts/verify-package.mjs "$RUNNER_TEMP/$tarball"

@@ -85,7 +85,7 @@ Copy the entire [`skills/ui-fieldwork/`](skills/ui-fieldwork/) folder into the s
 Run `npm pack` in the UI Fieldwork checkout. Then run this from the target project, substituting the absolute path to the tarball. Append `install <target> --global` or `install <target> --project` to bypass the menu.
 
 ```sh
-npm exec --package="/absolute/path/ui-fieldwork-0.1.1.tgz" -- ui-fieldwork
+npm exec --package="/absolute/path/ui-fieldwork-0.1.2.tgz" -- ui-fieldwork
 ```
 
 ## Troubleshooting
@@ -165,3 +165,16 @@ Both runs used the same prompt and installed skill. Codex was asked to end with 
 ## Development
 
 Run `npm test` to validate installer targets and hooks, and `npm pack` to build the distributable. See the [MIT license](LICENSE).
+
+### Release to npm
+
+CI runs tests and installs the packed skill on pull requests to `develop` or
+`main`. The npm workflow publishes when a stable GitHub Release is published.
+Its tag must match the version in `package.json` and its commit must be in
+`main` history.
+
+Before publishing the first release through Actions, configure
+[npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) for
+owner `sungphan`, repository `ui-fieldwork`, and workflow filename
+`publish.yml`. Allow the direct `npm publish` action. Publish the GitHub Release
+after the workflow is on `main` and the trusted publisher is configured.

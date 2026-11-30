@@ -1,9 +1,8 @@
 #!/usr/bin/env node
-import { lstatSync } from 'node:fs';
-import { cp, mkdir, mkdtemp, rename, rm } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
+import { install, inspect, version } from './installation.mjs';
 import { homedir } from 'node:os';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { isAbsolute, join, resolve } from 'node:path';
 import { select, tone } from './menu.mjs';
 
 const agents = {
@@ -22,11 +21,17 @@ const agents = {
 
 const usage = [
   'Usage: ui-fieldwork',
-  `       ui-fieldwork install <${Object.keys(agents).join('|')}> [--project|--global]`,
+  `       ui-fieldwork <install|status|check-update|update> <${Object.keys(agents).join('|')}> [--project|--global]`,
+  '       ui-fieldwork update <target> [--project|--global] [--replace-local]',
+  '       ui-fieldwork --version',
 ].join('\n');
 
 async function main(args) {
   let client;
+  let command = 'install';
+  const replaceLocal = args.includes('--replace-local');
+  args = args.filter(arg => arg !== '--replace-local');
+  if (args.length === 1 && args[0] === '--version') { console.log(version); return; }
   let global = false;
   const interactive = args.length === 0 && process.stdin.isTTY && process.stdout.isTTY;
   if (interactive) {
@@ -42,9 +47,11 @@ async function main(args) {
     console.log(usage);
     return;
   } else {
-    const [command, target, scope] = args;
+    const [action, target, scope] = args;
+    command = action;
     if (
-      command !== 'install' || !Object.hasOwn(agents, target) ||
+      !['install', 'status', 'check-update', 'update'].includes(command) || !Object.hasOwn(agents, target) ||
+      (replaceLocal && command !== 'update') ||
       args.length > 3 || (scope !== undefined && !['--project', '--global'].includes(scope))
     ) {
       console.error(usage);
@@ -66,29 +73,41 @@ async function main(args) {
     if (await select('Confirm installation', [['install', 'Install skill'], ['cancel', 'Cancel']]) !== 'install') return;
   }
 
-  let staging;
   try {
-    const skills = dirname(target);
-    await mkdir(skills, { recursive: true });
-    if (lstatSync(target, { throwIfNoEntry: false })) {
-      throw new Error(`Target already exists: ${target}`);
+    // Skills CLI owns its lock and source information. Do not bypass its updater.
+    const locks = global
+      ? [join(homedir(), '.agents/.skill-lock.json'), ...(process.env.XDG_STATE_HOME ? [join(process.env.XDG_STATE_HOME, 'skills/.skill-lock.json')] : [])]
+      : [resolve('skills-lock.json')];
+    let external = false;
+    for (const lock of command === 'install' ? [] : locks) {
+      try {
+        const data = JSON.parse(await readFile(lock, 'utf8'));
+        external ||= Object.hasOwn(data.skills ?? {}, 'ui-fieldwork');
+      } catch (error) { if (error.code !== 'ENOENT') throw error; }
     }
-    // shortcut: a forced stop can leave a hidden staging folder, add cleanup if it becomes recurring.
-    staging = await mkdtemp(join(skills, '.ui-fieldwork-install-'));
-    const source = fileURLToPath(new URL('../skills/ui-fieldwork/', import.meta.url));
-    await cp(source, staging, { recursive: true });
-    if (lstatSync(target, { throwIfNoEntry: false })) {
-      throw new Error(`Target already exists: ${target}`);
+    const installed = await inspect(target);
+    if (command === 'status' || command === 'check-update') {
+      console.log(`CLI: ${version}\nPath: ${target}\nSkill: ${installed.version ?? 'unknown'} (${installed.state})`);
+      if (installed.source) console.log(`Linked source: ${installed.source}`);
+      if (external) console.log(`Managed by Skills CLI. Use npx skills check or npx skills update ui-fieldwork ${global ? '-g' : '-p'}.`);
+      if (command === 'check-update' && !external && installed.state !== 'linked') {
+        const response = await fetch('https://registry.npmjs.org/ui-fieldwork/latest', { signal: AbortSignal.timeout(10000) });
+        if (!response.ok) throw new Error(`npm registry returned ${response.status}`);
+        const latest = await response.json();
+        if (typeof latest.version !== 'string') throw new Error('npm registry returned no version.');
+        console.log(`npm latest: ${latest.version}`);
+        console.log(installed.version === latest.version ? 'Installed version matches npm latest.' : 'Versions differ or the installed version is unknown. Review before updating.');
+      }
+      return;
     }
-    await rename(staging, target);
-    staging = undefined;
-    console.log(`${tone('32', 'Installed UI Fieldwork')} in ${target}`);
-    if (interactive) console.log('Open a fresh agent session and ask it to use ui-fieldwork.');
+    if (external && command === 'update') throw new Error(`Managed by Skills CLI. Run npx skills update ui-fieldwork ${global ? '-g' : '-p'} to preserve its lockfile.`);
+    const result = await install(target, { update: command === 'update', replaceLocal });
+    console.log(`${tone('32', result.unchanged ? 'Already matches this CLI' : command === 'update' ? 'Updated UI Fieldwork' : 'Installed UI Fieldwork')} ${version} in ${target}`);
+    if (result.backup) console.log(`Previous skill saved at ${result.backup}`);
+    console.log('Open a fresh agent session to load the installed skill.');
   } catch (error) {
-    console.error(`UI Fieldwork installation failed: ${error.message}`);
+    console.error(`UI Fieldwork ${command} failed: ${error.message}`);
     process.exitCode = 1;
-  } finally {
-    if (staging) await rm(staging, { recursive: true, force: true });
   }
 }
 

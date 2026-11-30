@@ -4,12 +4,15 @@ on:
   release:
     types: [published]
 
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
 jobs:
   publish:
-    if: ${{ !github.event.release.prerelease }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -29,8 +32,27 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
+          git fetch origin main
           version="$(node -p 'require("./package.json").version')"
           test "$RELEASE_TAG" = "v$version"
           git merge-base --is-ancestor HEAD origin/main
       - run: npm test
-      - run: npm publish --access public
+      - name: Verify the packed skill
+        id: package
+        shell: bash
+        run: |
+          tarball="$(npm pack --silent --pack-destination "$RUNNER_TEMP")"
+          node scripts/verify-package.mjs "$RUNNER_TEMP/$tarball"
+          echo "tarball=$RUNNER_TEMP/$tarball" >> "$GITHUB_OUTPUT"
+      - name: Select release channel and publish
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+          TARBALL: ${{ steps.package.outputs.tarball }}
+        run: |
+          git fetch origin main
+          MAIN_VERSION="$(git show origin/main:package.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')"
+          NPM_TAGS="$(npm view ui-fieldwork dist-tags --json --prefer-online)"
+          channel="$(MAIN_VERSION="$MAIN_VERSION" NPM_TAGS="$NPM_TAGS" node scripts/release-channel.mjs)"
+          npm publish "$TARBALL" --access public --tag "$channel"

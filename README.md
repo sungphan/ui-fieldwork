@@ -85,7 +85,7 @@ Copy the entire [`skills/ui-fieldwork/`](skills/ui-fieldwork/) folder into the s
 Run `npm pack` in the UI Fieldwork checkout. Then run this from the target project, substituting the absolute path to the tarball. Append `install <target> --global` or `install <target> --project` to bypass the menu.
 
 ```sh
-npm exec --package="/absolute/path/ui-fieldwork-0.1.2.tgz" -- ui-fieldwork
+npm exec --package="/absolute/path/ui-fieldwork-0.1.3.tgz" -- ui-fieldwork
 ```
 
 ## Troubleshooting

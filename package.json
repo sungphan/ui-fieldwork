@@ -1,0 +1,21 @@
+{
+  "name": "ui-craft-skill",
+  "version": "0.1.0",
+  "description": "A standalone design, build, and verification skill for coding agents",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "ui-craft-skill": "bin/install.mjs"
+  },
+  "files": [
+    "bin",
+    "skills",
+    "examples"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}

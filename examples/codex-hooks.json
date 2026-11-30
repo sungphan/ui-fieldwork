@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .agents/skills/ui-craft/scripts/codex-stop.mjs",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

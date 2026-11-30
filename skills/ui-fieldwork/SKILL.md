@@ -1,34 +1,48 @@
 ---
 name: ui-fieldwork
-description: Design, build, redesign, or audit user-facing interfaces on web and native platforms with product-specific art direction and runtime verification. Use for UI/UX work on any screen, page, component, or workflow, including requests to fix generic AI-looking design.
+description: Plan, build, redesign, or audit user interfaces across web, mobile, desktop, and other interactive surfaces. Use for art direction, task flows, component behavior, adaptive layout, accessibility, or generic-looking UI. Ground decisions in the product and verify the changed experience at runtime.
 license: MIT
 ---
 
 # UI Fieldwork
 
-Work from the user's project and preserve its interaction conventions unless the requested change calls for revisiting them. This skill covers brief, design, implementation, and review. Use existing project tools and design assets.
+Honor the user's scope, platform and stack. Start with the project's design system, tooling and assets. Apply the guidance relevant to the changed task.
 
 ## Understand the job
 
-- Identify the surface, audience, primary job, and the action or information that makes the page useful. Inspect relevant screens, components, tokens, copy, and data before editing.
-- Derive acceptance checks from the changed user task. Identify what the user arrives with, what they need to understand or do, what outcome they can observe, and how they can recover if a relevant step fails. On mixed surfaces, apply this to each affected task.
-- Scale the work to the request. A targeted fix uses the existing direction. For a new design or major redesign with an open brief, explore two materially different approaches to layout, interaction, or storytelling, then choose based on the brief. Present alternatives for a decision when the user asks to brainstorm.
-- For a design decision that benefits from research, compare a few references that solve the same task. Record the specific pattern, why it fits, and where it breaks. A screenshot suggests a visual option. A shipped flow shows behavior. Research supports claims within its tested context.
-- For desktop and data-heavy workflows, preserve drafts, filters and selection when users return. Keep information needed for comparison visible together. Distinguish pending, saved and failed states, and test recovery under a slow or failed response.
+- Inspect relevant screens, components, tokens, copy and data. For each affected task, identify the audience, entry state, main action or decision, expected result, and relevant failure or recovery path. Use that scenario to define acceptance checks.
+- In brainstorm mode, present proposals and tradeoffs. In an audit, tie findings to evidence and rank by impact on the task. For targeted fixes, preserve the existing direction. For an open-ended redesign, compare approaches that differ in structure, interaction or storytelling.
+- For a design decision that benefits from research, compare references that solve the same task. Record the pattern, why it fits, and where it breaks. Use galleries for visual exploration, shipped flows for precedents, and research or platform guidance for claims about usability and interaction.
+- For desktop and data-heavy workflows, keep frequent actions visible, retain relevant drafts, filters and selection, and preserve familiar shortcuts. Keep comparison data together when adapting to mobile. Check that data and actions inside panels and tables remain reachable with the relevant input methods.
+
+## Adapt to the environment
+
+Identify the supported devices, window sizes, input methods and relevant system settings. Use these examples to select checks for the affected task.
+
+| Environment | Design and verification |
+| --- | --- |
+| Web and embedded views | Respect existing URL, history and scrolling behavior. Try zoom or text resizing and narrow reflow. Check nested scroll areas and controls obscured by fixed UI. |
+| Native or hybrid mobile and tablets | Follow system navigation and safe areas. Try touch, larger system text, supported window sizes and the on-screen keyboard with a focused field. Exercise Back, dismissal or pause/resume when they affect task state. Keep essential actions reachable without hover. |
+| Desktop apps, workspaces and terminal UI | Test the smallest supported window and the primary keyboard or pointer path. Preserve familiar navigation and focus during window, pane or list changes. |
+| Remote, controller, kiosk or other specialized input | Follow the platform's input and focus conventions. Test the real input path, including selection, Back or cancel, recovery and legibility at the intended viewing distance. |
+
+- Give interactive controls accessible names, visible focus and usable target sizes. Where relevant, offer a reachable alternative to hover, precise dragging or gestures. Try long translations, larger text and reading direction when the product supports them.
 
 ## Design and build
 
 - Design one representative screen and complete its primary flow before scaling the pattern. Use representative content and data, including dense records, long labels, and translated copy when supported.
-- Make the hierarchy express the user's priorities. Use content structure, typography, spacing, and alignment before adding decoration. Preserve or establish repeatable component and typography rules. Choose imagery and motion that support the page's purpose.
-- For a product surface, design the relevant states and recovery paths. For marketing and portfolios, give the primary story a visual anchor and use specific copy. Give every label and supporting line a job.
-- For ecommerce, follow the purchase decision across product detail, cart, and checkout. Identify which price, availability, delivery, and policy details users need before committing. Exercise the changed step and its handoff to the next one.
+- Make the next action and relevant information easy to find. For marketing or editorial work, choose a visual anchor grounded in the actual content and use specific copy. Use typography, spacing, alignment and tokens to create hierarchy. Give imagery and motion a clear job.
+- Keep controls needed mid-task easy to reach from where the user works. When changing language, view or preferences, carry over the meaningful section, selection or draft. Choose placement for the flow. If a control or header stays fixed, check that it leaves focused items and jump targets visible.
+- On narrow layouts, keep essential destinations visible or provide an obvious way to reach them. Let short navigation lists wrap or stack when appropriate. If a strip scrolls sideways, make the overflow discoverable and ensure keyboard focus reveals each destination.
+- For ecommerce, follow the purchase decision across product detail, cart, and checkout. Surface price, availability, delivery and policy details before commitment. When guest checkout is supported, keep that path visible and preserve it across steps. Exercise the changed step and its handoff.
 - Review the render for generic copy, interchangeable sections, repeated badges, redundant cards, or decoration competing with the task. Explain what a change would improve on this screen. Treat these signals as critique prompts and allow them where they serve a clear purpose.
 - Respect the user’s component and framework choices. Reuse suitable project components. Browse catalogs for ideas when helpful and let the project requirements drive implementation. Use native controls for simple interactions and check the platform’s keyboard and focus conventions for complex widgets. For a web modal, test initial focus, Tab containment, Escape and focus restoration. Preserve readable contrast and reduced-motion behavior.
+- Design task-relevant loading, empty, success and failure states. Acknowledge input promptly and keep routine feedback near the action. Keep form labels visible, preserve valid input and offer a concrete recovery step. Report save or sync success after confirmation. For longer tasks, show honest progress and offer cancellation or background continuation when supported. Check avoidable sequential requests and costly UI dependencies on the changed path.
 
 ## Verify and hand off
 
-- For implementation, inspect the running interface using the available browser or native runtime. Cover a representative narrow and wide viewport where supported, the main action, and the state most likely to break the layout or recovery path.
-- Exercise relevant keyboard navigation, focus and validation behavior. Run applicable project checks. Keep screenshot observations, interaction results and source-only findings grounded in what was actually inspected.
+- For implementation, inspect the running interface on representative widths where supported. Try realistic content, the main action and the state most likely to fail. Check that the action is discoverable and usable, including when content wraps or a panel scrolls. Reuse project checks and tools.
+- Exercise relevant keyboard navigation through success, failure and return. For a control used mid-task, start in context, tab to it, activate it and continue. Check context when focus reaches the control and again after activation. If the focused control disappears or becomes unavailable, move focus to a logical next target when needed. Run applicable project checks. Ground screenshot observations, interaction results and source findings in what was inspected.
 - Fix defects in scope and repeat the check that exposed them. Summarize the changed surface and end the handoff with one plain-text evidence line when the turn changes UI code. Add the route, behavior, or concrete reason on the same line.
 
 ```text

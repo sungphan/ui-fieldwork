@@ -63,9 +63,8 @@ test('installs one complete skill for each client and preserves an existing inst
       const markdown = await readFile(entry, 'utf8');
       assert.match(markdown, /^---\nname: ui-fieldwork\n/);
       assert.equal(await readFile(join(skill, 'LICENSE'), 'utf8'), license);
-      for (const [, reference] of markdown.matchAll(/\]\((references\/[^)]+)\)/g)) {
-        assert.ok((await readFile(join(skill, reference), 'utf8')).length);
-      }
+      await assert.rejects(access(join(skill, 'references')), { code: 'ENOENT' });
+      assert.doesNotMatch(markdown, /\]\(references\//);
       await writeFile(entry, 'Local edits');
       const repeat = spawnSync(process.execPath, args, { cwd: project, encoding: 'utf8' });
       assert.equal(repeat.status, 1);

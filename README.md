@@ -114,7 +114,7 @@ When the assistant ends its handoff with a plain-text `UI verification: pending 
 3. Implement the flow and its relevant loading, error, empty, and recovery states.
 4. Inspect the rendered interface, exercise the changed behavior, and report the checks performed.
 
-See the [design rules and sources](skills/ui-fieldwork/references/design-rules.md), [component references](skills/ui-fieldwork/references/component-selection.md), [desktop UX guide](skills/ui-fieldwork/references/desktop-workflows.md), and [evaluation briefs](skills/ui-fieldwork/references/evaluation.md).
+See the [skill instructions](skills/ui-fieldwork/SKILL.md) for the complete workflow.
 
 ## Worked example: booking recovery
 
@@ -126,7 +126,7 @@ See the [design rules and sources](skills/ui-fieldwork/references/design-rules.m
 | Build the recovery path | When 09:00 is rejected, show why, keep the visitor’s name, and return focus to the time selector. The visitor reviews 10:30 and confirms it. |
 | Verify the outcome | In Chrome, at 390 px and 1024 px, keyboard submission preserved the name, focused the selector, and reached a confirmation for 10:30. Both viewports fit without horizontal overflow. |
 
-Open the [standalone booking demo](docs/examples/booking.html) locally. It simulates slot availability in the browser. The checks above verify the demo flow. For a comparison of agent output with and without UI Fieldwork, use the [evaluation briefs](skills/ui-fieldwork/references/evaluation.md).
+Open the [standalone booking demo](docs/examples/booking.html) locally. It simulates slot availability in the browser. The checks above verify the demo flow.
 
 ## Development
 

@@ -11,10 +11,10 @@ Work from the user's project and preserve its interaction conventions unless the
 ## Understand the job
 
 - Identify the surface, audience, primary job, and the action or information that makes the page useful. Inspect relevant screens, components, tokens, copy, and data before editing.
-- Derive acceptance checks from the changed user task. Identify what the user arrives with, what they need to understand or do, what outcome they can observe, and how they can recover if a relevant step fails. On mixed surfaces, apply this to each affected task. Use the [task examples](references/evaluation.md) to see how the same method adapts across products.
+- Derive acceptance checks from the changed user task. Identify what the user arrives with, what they need to understand or do, what outcome they can observe, and how they can recover if a relevant step fails. On mixed surfaces, apply this to each affected task.
 - Scale the work to the request. A targeted fix uses the existing direction. For a new design or major redesign with an open brief, explore two materially different approaches to layout, interaction, or storytelling, then choose based on the brief. Present alternatives for a decision when the user asks to brainstorm.
-- For a design decision that benefits from research, compare a few references that solve the same task. Record the specific pattern, why it fits, and where it breaks. Use [design rules](references/design-rules.md) for source-backed patterns. A screenshot suggests a visual option. A shipped flow shows behavior. Research supports claims within its tested context.
-- For desktop tools, developer tools, and data-heavy workflows, use [desktop interaction rules](references/desktop-workflows.md) to preserve task context and evaluate density, latency, and recovery.
+- For a design decision that benefits from research, compare a few references that solve the same task. Record the specific pattern, why it fits, and where it breaks. A screenshot suggests a visual option. A shipped flow shows behavior. Research supports claims within its tested context.
+- For desktop and data-heavy workflows, preserve drafts, filters and selection when users return. Keep information needed for comparison visible together. Distinguish pending, saved and failed states, and test recovery under a slow or failed response.
 
 ## Design and build
 
@@ -23,7 +23,7 @@ Work from the user's project and preserve its interaction conventions unless the
 - For a product surface, design the relevant states and recovery paths. For marketing and portfolios, give the primary story a visual anchor and use specific copy. Give every label and supporting line a job.
 - For ecommerce, follow the purchase decision across product detail, cart, and checkout. Identify which price, availability, delivery, and policy details users need before committing. Exercise the changed step and its handoff to the next one.
 - Review the render for generic copy, interchangeable sections, repeated badges, redundant cards, or decoration competing with the task. Explain what a change would improve on this screen. Treat these signals as critique prompts and allow them where they serve a clear purpose.
-- Respect the user’s component and framework choices. Reuse suitable project components. Browse catalogs for ideas when helpful and let the project requirements drive implementation. When choosing or changing a complex widget, read [component selection](references/component-selection.md) for library fit and the widget’s keyboard, focus, and state contract. Preserve readable contrast and reduced-motion behavior.
+- Respect the user’s component and framework choices. Reuse suitable project components. Browse catalogs for ideas when helpful and let the project requirements drive implementation. Use native controls for simple interactions and check the platform’s keyboard and focus conventions for complex widgets. For a web modal, test initial focus, Tab containment, Escape and focus restoration. Preserve readable contrast and reduced-motion behavior.
 
 ## Verify and hand off
 
@@ -39,5 +39,3 @@ UI verification: pending — <runnable browser check remaining>
 ```
 
 If a runnable check remains, perform it during the turn whenever possible. The optional Codex hook reads the final pending evidence line and can resume the turn once. An audit-only or planning turn can report evidence in ordinary prose.
-
-For trial briefs and acceptance criteria, see [evaluation cases](references/evaluation.md).

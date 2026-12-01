@@ -74,21 +74,22 @@ async function main(args) {
   }
 
   try {
-    // Skills CLI owns its lock and source information. Do not bypass its updater.
+    const installed = await inspect(target);
+    // A broken link needs its source restored regardless of ownership.
+    const checkOwnership = command !== 'install' && !installed.version && !installed.sourceMissing;
     const locks = global
       ? [join(homedir(), '.agents/.skill-lock.json'), ...(process.env.XDG_STATE_HOME ? [join(process.env.XDG_STATE_HOME, 'skills/.skill-lock.json')] : [])]
       : [resolve('skills-lock.json')];
     let external = false;
-    for (const lock of command === 'install' ? [] : locks) {
+    for (const lock of checkOwnership ? locks : []) {
       try {
         const data = JSON.parse(await readFile(lock, 'utf8'));
         external ||= Object.hasOwn(data.skills ?? {}, 'ui-fieldwork');
       } catch (error) { if (error.code !== 'ENOENT') throw error; }
     }
-    const installed = await inspect(target);
     if (command === 'status' || command === 'check-update') {
       console.log(`CLI: ${version}\nPath: ${target}\nSkill: ${installed.version ?? 'unknown'} (${installed.state})`);
-      if (installed.source) console.log(`Linked source: ${installed.source}`);
+      if (installed.source) console.log(`Linked source: ${installed.source}${installed.sourceMissing ? ' (missing)' : ''}`);
       if (external) console.log(`Managed by Skills CLI. Use npx skills check or npx skills update ui-fieldwork ${global ? '-g' : '-p'}.`);
       if (command === 'check-update' && !external && installed.state !== 'linked') {
         const response = await fetch('https://registry.npmjs.org/ui-fieldwork/latest', { signal: AbortSignal.timeout(10000) });

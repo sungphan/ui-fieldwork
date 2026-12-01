@@ -149,7 +149,13 @@ test('Codex Stop resumes only for explicit pending evidence on the first stop', 
     ...pending,
     last_assistant_message: pending.last_assistant_message + '\r\n\r\n',
   }))).decision, 'block');
+  assert.equal(JSON.parse(run(JSON.stringify({
+    ...pending,
+    last_assistant_message: '```text\nExample\n```\n' + pending.last_assistant_message,
+  }))).decision, 'block');
   for (const event of [
+    { ...pending, last_assistant_message: '````text\n```\n' + pending.last_assistant_message },
+    { ...pending, last_assistant_message: '~~~text\n' + pending.last_assistant_message },
     { ...pending, stop_hook_active: true },
     { ...pending, hook_event_name: 'PostToolUse' },
     { ...pending, last_assistant_message: 'Backend tests passed' },

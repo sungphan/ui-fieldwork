@@ -8,6 +8,12 @@ Use it for a single control, a complete flow, or a redesign. The same workflow a
 
 [Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Other install methods](#other-ways-to-install) · [Codex hook](#optional-codex-verification-hook) · [Workflow](#how-the-skill-works) · [Evaluation](#evaluation) · [Worked example](#worked-example-booking-recovery)
 
+## What’s new in 0.1.5
+
+- Flow audits start with the main task and its recovery path. Findings explain the impact and how to retest.
+- The Codex Stop hook ignores pending markers inside code blocks, including unfinished blocks.
+- The updater reports missing symlink destinations and gives clearer backup and lock recovery messages.
+
 ## Quick start
 
 Run `npx ui-fieldwork` from your project with Node.js 22 or later. For a local checkout, follow the steps below.
@@ -121,6 +127,9 @@ Updates need write permission on the skills directory and, to retain a backup, i
 - **Updating from UI Craft:** Previous previews used the `ui-craft` skill folder. Back it up outside the agent’s skill directories before installing `ui-fieldwork`. If you enabled the Codex hook, update the command to point to the new folder.
 
 - **Skill missing:** Check for `ui-fieldwork/SKILL.md` under the target directory in the [agent table](#agent-compatibility). Open a fresh session at the project root and ask the agent to use `ui-fieldwork`.
+- **Linked source is missing:** Run `npx ui-fieldwork@latest status codex --project` with your agent and install scope. Restore the checkout at the reported source path or repoint the link.
+- **Update succeeded with a lock warning:** The new skill is installed and the previous copy is at the printed backup path. Remove the lock at the reported path once you confirm no updater is running.
+
 - **Install reports an existing folder:** Use the update command above. For legacy or modified copies, review the files before using `--replace-local`. To uninstall, remove the installed `ui-fieldwork` folder. If you enabled the Codex hook, remove its Stop entry as well.
 
 ## Optional Codex verification hook

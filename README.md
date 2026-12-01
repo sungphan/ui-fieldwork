@@ -85,7 +85,7 @@ Copy the entire [`skills/ui-fieldwork/`](skills/ui-fieldwork/) folder into the s
 Run `npm pack` in the UI Fieldwork checkout. Then run this from the target project, substituting the absolute path to the tarball. Append `install <target> --global` or `install <target> --project` to bypass the menu.
 
 ```sh
-npm exec --package="/absolute/path/ui-fieldwork-0.1.4.tgz" -- ui-fieldwork
+npm exec --package="/absolute/path/ui-fieldwork-0.1.5.tgz" -- ui-fieldwork
 ```
 
 ## Check versions and update
@@ -109,10 +109,10 @@ Replace `codex` with any installer target in the agent table, or use `--global` 
 | Local checkout installer | Run `node "/path/to/ui-fieldwork/bin/install.mjs" update <target>` with the original scope, after updating that checkout. |
 | npm tarball installer | Run `npm exec --package="/absolute/path/to/new.tgz" -- ui-fieldwork update <target>` with the original scope. This uses the specified tarball, not npm latest. |
 | Manual or older copy | `status` reports an unknown version. If content matches the incoming skill, `update` can record it. Otherwise review your files, then add `--replace-local` to replace them with a backup. |
-| Skills CLI | Use `npx skills check` and `npx skills update ui-fieldwork -p` (project) or `-g` (global). UI Fieldwork defers to that manager when its lockfile records this skill. |
+| Skills CLI | Use `npx skills check` and `npx skills update ui-fieldwork -p` (project) or `-g` (global). UI Fieldwork defers to that manager when the lockfile records this skill and the target has no direct-install record. |
 | Symlink | `status` shows the resolved source. Update that source using its owner (for example, a Git checkout). UI Fieldwork does not replace the link or pull an arbitrary repository. All links to that source see its new files. |
 
-For a modified copy, `update` stops before writing unless `--replace-local` is present. The backup path is printed after a successful replacement. A failed ordinary swap restores the original folder. If the process is forcibly stopped during replacement, an update lock may remain: check that no updater is running, locate the backup under the parent of the skills directory, restore it if the target is missing, then remove the lock before retrying. Do not remove a lock while another updater is running.
+For a modified copy, `update` stops before writing unless `--replace-local` is present. The backup path is printed after a successful replacement. If replacement fails, the updater tries to restore the original folder. If restoration also fails, it keeps the lock and prints the exact backup path. If the process is forcibly stopped during replacement, an update lock may remain: check that no updater is running, locate the backup under the parent of the skills directory, restore it if the target is missing, then remove the lock before retrying. Do not remove a lock while another updater is running.
 
 Updates need write permission on the skills directory and, to retain a backup, its parent. A network failure during `check-update` changes nothing. Skills copied or linked through another tool may not have a known package version; `unknown` is explicit rather than a guess. Content matching is checked separately from version numbers. UI Fieldwork does not automatically update running sessions or all projects on your computer.
 
@@ -137,6 +137,8 @@ The example works when Codex starts at the project root. If you start it in a su
 
 When the assistant ends its handoff with a plain-text `UI verification: pending — …` line, the hook requests one continuation so it can try the outstanding check. Verification is performed by the agent using the project's tools. The hook is optional and specific to Codex.
 
+Use `pending` only for a runnable, in-scope check. Put it on the last line in plain text, outside quoted examples and code blocks. Use `partial` when some checks ran and a gap remains, or `unavailable` when a concrete blocker prevents the check. The continuation guard uses Codex's `stop_hook_active` field.
+
 ## How the skill works
 
 1. Identify the user task, current interface, and the outcome the user needs.
@@ -145,6 +147,8 @@ When the assistant ends its handoff with a plain-text `UI verification: pending 
 4. Inspect the rendered interface, exercise the changed behavior, and report the checks performed.
 
 The skill also asks the agent to check the full keyboard entry and correction path, preserve context across related steps, and distinguish pending work from confirmed success. For interface copy, it favors familiar words, clear action labels and claims supported by the product’s actual behavior. Keep enough information to explain decisions and consequences.
+
+For a flow audit, walk the main task and its recovery path before reviewing visual patterns. For a focused review, stay on the requested surface. Report which observations came from source, runtime, measurements or users.
 
 See the [skill instructions](skills/ui-fieldwork/SKILL.md) for the complete workflow.
 

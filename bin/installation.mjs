@@ -1,7 +1,7 @@
 import { compareVersions, validVersion } from './version.mjs';
 import { createHash } from 'node:crypto';
-import { lstat, readdir, readFile, realpath, mkdir, mkdtemp, cp, rename, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { lstat, readdir, readFile, readlink, realpath, mkdir, mkdtemp, cp, rename, rm, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const metadataName = '.ui-fieldwork-install.json';
@@ -34,7 +34,14 @@ export async function inspect(target) {
     if (error.code === 'ENOENT') return { state: 'missing' };
     throw error;
   }
-  if (info.isSymbolicLink()) return { state: 'linked', source: await realpath(target) };
+  if (info.isSymbolicLink()) {
+    try {
+      return { state: 'linked', source: await realpath(target) };
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      return { state: 'linked', source: resolve(await realpath(dirname(target)), await readlink(target)), sourceMissing: true };
+    }
+  }
   let metadata;
   try { metadata = JSON.parse(await readFile(join(target, metadataName), 'utf8')); } catch (error) {
     if (error.code !== 'ENOENT') throw new Error(`Invalid install metadata: ${error.message}`);
@@ -48,7 +55,7 @@ export async function install(target, { update = false, replaceLocal = false } =
   const before = await inspect(target);
   if (!update && before.state !== 'missing') throw new Error(`Target already exists: ${target}`);
   if (update && before.state === 'missing') throw new Error(`No installed skill at ${target}. Use install first.`);
-  if (before.state === 'linked') throw new Error(`Linked skill: update its source at ${before.source}; the link was preserved.`);
+  if (before.state === 'linked') throw new Error(`Linked skill: ${before.sourceMissing ? 'restore its missing source at' : 'update its source at'} ${before.source}; the link was preserved.`);
   if (update && before.version && compareVersions(version, before.version) < 0) {
     throw new Error(`Refusing to replace ${before.version} with older CLI ${version}. Run npx ui-fieldwork@latest instead.`);
   }
@@ -62,6 +69,7 @@ export async function install(target, { update = false, replaceLocal = false } =
   // A shared directory may be used by several agent targets. Serialize writers there.
   const lock = join(parent, '.ui-fieldwork-update.lock');
   let locked = false;
+  let recoveryRequired = false;
   let staging;
   let backup;
   try {
@@ -81,13 +89,29 @@ export async function install(target, { update = false, replaceLocal = false } =
       await rename(target, join(backup, 'ui-fieldwork'));
     }
     try { await rename(staging, target); } catch (error) {
-      if (backup) await rename(join(backup, 'ui-fieldwork'), target);
+      if (backup) {
+        const original = join(backup, 'ui-fieldwork');
+        try {
+          await rename(original, target);
+        } catch (restoreError) {
+          recoveryRequired = true;
+          throw new Error(`Could not replace the skill (${error.message}) or restore it (${restoreError.message}). Original files remain at ${original}. Restore them to ${target} before removing the lock at ${lock}.`);
+        }
+      }
       throw error;
     }
     staging = undefined;
     return { backup: backup && join(backup, 'ui-fieldwork') };
   } finally {
-    if (staging) await rm(staging, { recursive: true, force: true });
-    if (locked) await rm(lock, { recursive: true, force: true });
+    if (staging) {
+      await rm(staging, { recursive: true, force: true }).catch(error => {
+        console.error(`Could not remove temporary folder ${staging}: ${error.message}`);
+      });
+    }
+    if (locked && !recoveryRequired) {
+      await rm(lock, { recursive: true, force: true }).catch(error => {
+        console.error(`Could not remove update lock at ${lock}: ${error.message}. Check that no updater is running before removing it.`);
+      });
+    }
   }
 }

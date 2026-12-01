@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile, lstat, access } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile, lstat, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -68,27 +68,65 @@ test('source and Skills CLI ownership are preserved', async () => fixture(async 
   assert.match(cli(newer, 'status', 'codex').stdout, /linked/);
   assert.equal(cli(newer, 'update', 'codex', '--replace-local').status, 1);
   assert.equal((await lstat(target)).isSymbolicLink(), true);
+  const storage = join(project, 'storage/skills');
+  await mkdir(storage, { recursive: true });
+  const missing = join(await realpath(storage), '..', 'old-checkout');
+  await rm(target);
+  await rm(parent, { recursive: true });
+  await symlink(storage, parent, 'dir');
+  await symlink('../old-checkout', target, 'dir');
+  await writeFile(join(project, 'skills-lock.json'), '{');
+  for (const command of ['status', 'check-update']) {
+    const result = cli(newer, command, 'codex');
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.stdout.includes(`Linked source: ${missing} (missing)`));
+  }
+  const missingUpdate = cli(newer, 'update', 'codex');
+  assert.equal(missingUpdate.status, 1);
+  assert.match(missingUpdate.stderr, /restore its missing source/);
+  assert.ok(missingUpdate.stderr.includes(missing));
+  assert.ok((await lstat(target)).isSymbolicLink());
   await rm(target);
   assert.equal(cli(older, 'install', 'codex').status, 0);
   await writeFile(join(project, 'skills-lock.json'), JSON.stringify({ skills: { 'ui-fieldwork': { source: 'sungphan/ui-fieldwork' } } }));
+  const directUpdate = cli(newer, 'update', 'codex');
+  assert.equal(directUpdate.status, 0, directUpdate.stderr);
+  assert.doesNotMatch(cli(newer, 'status', 'codex').stdout, /Managed by Skills CLI/);
+  await rm(join(target, '.ui-fieldwork-install.json'));
   const update = cli(newer, 'update', 'codex');
   assert.equal(update.status, 1);
   assert.match(update.stderr, /npx skills update ui-fieldwork -p/);
-  assert.match(cli(newer, 'status', 'codex').stdout, /Skill: 0.1.2/);
+  assert.match(cli(newer, 'status', 'codex').stdout, /unknown.*untracked/);
 }));
 
 test('failed swap restores the old installation and does not leave a lock', async () => fixture(async ({ temp, older, newer, project, cli }) => {
   assert.equal(cli(older, 'install', 'codex').status, 0);
   const preload = join(temp, 'fail-swap.mjs');
   await writeFile(preload, `import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module';
-    const rename = fs.promises.rename;
-    fs.promises.rename = async (from, to) => { if (from.includes('.ui-fieldwork-install-')) throw new Error('simulated swap failure'); return rename(from, to); };
+    const { rename, rm } = fs.promises;
+    fs.promises.rm = async (path, options) => {
+      if (path.includes('.ui-fieldwork-install-')) throw new Error('simulated cleanup failure');
+      return rm(path, options);
+    };
+    fs.promises.rename = async (from, to) => { if (from.includes('.ui-fieldwork-install-')) throw new Error('simulated swap failure'); if (process.env.FIELDWORK_TEST_FAIL_RESTORE && from.includes('.ui-fieldwork-backup-')) throw new Error('simulated restore failure'); return rename(from, to); };
     syncBuiltinESMExports();`);
   const result = spawnSync(process.execPath, ['--import', preload, join(newer, 'bin/install.mjs'), 'update', 'codex'], { cwd: project, encoding: 'utf8' });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /simulated swap failure/);
+  assert.match(result.stderr, /simulated cleanup failure/);
   assert.match(cli(older, 'status', 'codex').stdout, /Skill: 0.1.2 \(managed\)/);
   await assert.rejects(access(join(project, '.agents/skills/.ui-fieldwork-update.lock')));
+  const failedRestore = spawnSync(process.execPath, ['--import', preload, join(newer, 'bin/install.mjs'), 'update', 'codex'], {
+    cwd: project, encoding: 'utf8', env: { ...process.env, FIELDWORK_TEST_FAIL_RESTORE: '1' },
+  });
+  assert.equal(failedRestore.status, 1);
+  assert.match(failedRestore.stderr, /simulated restore failure/);
+  const backup = failedRestore.stderr.match(/Original files remain at (.+)\. Restore them/)[1];
+  assert.equal(await readFile(join(backup, 'SKILL.md'), 'utf8'), await readFile(join(older, 'skills/ui-fieldwork/SKILL.md'), 'utf8'));
+  await access(join(project, '.agents/skills/.ui-fieldwork-update.lock'));
+  const install = cli(newer, 'install', 'codex');
+  assert.equal(install.status, 1);
+  assert.match(install.stderr, /Update lock exists/);
 }));
 
 test('registry check reports a newer version and handles network failure without mutations', async () => fixture(async ({ temp, older, newer, project, cli }) => {
@@ -151,5 +189,28 @@ test('a malformed Skills CLI lockfile does not block a fresh install', async () 
   const result = cli(newer, 'install', 'codex');
   assert.equal(result.status, 0, result.stderr);
   await access(join(project, '.agents/skills/ui-fieldwork/SKILL.md'));
+  assert.equal(cli(newer, 'update', 'codex').status, 0);
+  await rm(join(project, '.agents/skills/ui-fieldwork/.ui-fieldwork-install.json'));
   assert.equal(cli(newer, 'update', 'codex').status, 1);
+}));
+
+test('lock cleanup failure preserves successful update and reports backup', async () => fixture(async ({ temp, older, newer, project, cli }) => {
+  assert.equal(cli(older, 'install', 'codex').status, 0);
+  const preload = join(temp, 'fail-lock-cleanup.mjs');
+  await writeFile(preload, `import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module';
+    const rm = fs.promises.rm;
+    fs.promises.rm = async (path, options) => {
+      if (path.endsWith('.ui-fieldwork-update.lock')) throw new Error('simulated lock cleanup failure');
+      return rm(path, options);
+    };
+    syncBuiltinESMExports();`);
+  const result = spawnSync(process.execPath, ['--import', preload, join(newer, 'bin/install.mjs'), 'update', 'codex'], { cwd: project, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Updated UI Fieldwork 0\.1\.4/);
+  const backup = result.stdout.match(/Previous skill saved at (.+)/)[1];
+  assert.equal(await readFile(join(backup, 'obsolete.txt'), 'utf8'), 'Old code');
+  assert.equal(await readFile(join(project, '.agents/skills/ui-fieldwork/new-file.txt'), 'utf8'), 'New code');
+  const lock = join(await realpath(project), '.agents/skills/.ui-fieldwork-update.lock');
+  assert.ok(result.stderr.includes(`Could not remove update lock at ${lock}: simulated lock cleanup failure`));
+  await access(lock);
 }));

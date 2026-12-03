@@ -6,11 +6,11 @@ Use it for a single control, a complete flow, or a redesign. The same workflow a
 
 **Status:** Early preview. Install from npm, a local checkout, or a tarball. The Codex hook is optional.
 
-[Release candidate](#release-candidate-016) · [Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Other install methods](#other-ways-to-install) · [Codex hook](#optional-codex-verification-hook) · [Workflow](#how-the-skill-works) · [Evaluation](#evaluation) · [Worked example](#worked-example-booking-recovery)
+[What’s new](#whats-new-in-016) · [Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Other install methods](#other-ways-to-install) · [Codex hook](#optional-codex-verification-hook) · [Workflow](#how-the-skill-works) · [Evaluation](#evaluation) · [Worked example](#worked-example-booking-recovery)
 
-## Release candidate 0.1.6
+## What’s new in 0.1.6
 
-This branch prepares version `0.1.6` with the changes below. Running `npx ui-fieldwork@latest` retrieves the published package, not unpublished changes on this branch. Use the local installer or a tarball built from this checkout to try the release candidate.
+Version `0.1.6` is published on npm. Run `npx ui-fieldwork@latest` to install the latest release, or `npx ui-fieldwork@0.1.6` to use this version explicitly.
 
 - Condensed instructions with brief save-feedback and booking-recovery examples. Adapt examples to the product's behavior, language and voice.
 - Explicit handling of unknown write outcomes, backend retry contracts, newer edits and account-scoped drafts or pending results.

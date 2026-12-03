@@ -6,7 +6,18 @@ Use it for a single control, a complete flow, or a redesign. The same workflow a
 
 **Status:** Early preview. Install from npm, a local checkout, or a tarball. The Codex hook is optional.
 
-[Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Other install methods](#other-ways-to-install) · [Codex hook](#optional-codex-verification-hook) · [Workflow](#how-the-skill-works) · [Evaluation](#evaluation) · [Worked example](#worked-example-booking-recovery)
+[Release candidate](#release-candidate-016) · [Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Other install methods](#other-ways-to-install) · [Codex hook](#optional-codex-verification-hook) · [Workflow](#how-the-skill-works) · [Evaluation](#evaluation) · [Worked example](#worked-example-booking-recovery)
+
+## Release candidate 0.1.6
+
+This branch prepares version `0.1.6` with the changes below. Running `npx ui-fieldwork@latest` retrieves the published package, not unpublished changes on this branch. Use the local installer or a tarball built from this checkout to try the release candidate.
+
+- Condensed instructions with brief save-feedback and booking-recovery examples. Adapt examples to the product's behavior, language and voice.
+- Explicit handling of unknown write outcomes, backend retry contracts, newer edits and account-scoped drafts or pending results.
+- Clearer reflow, forced-color and accessibility-evidence guidance, plus before/after checks for visual repairs.
+- Verification notes stay in the assistant's handoff, outside the product interface.
+
+The local repair pilot is described under [Evaluation](#current-development-pilot). These changes do not establish a general quality improvement over earlier versions.
 
 ## What’s new in 0.1.5
 
@@ -91,7 +102,7 @@ Copy the entire [`skills/ui-fieldwork/`](skills/ui-fieldwork/) folder into the s
 Run `npm pack` in the UI Fieldwork checkout. Then run this from the target project, substituting the absolute path to the tarball. Append `install <target> --global` or `install <target> --project` to bypass the menu.
 
 ```sh
-npm exec --package="/absolute/path/ui-fieldwork-0.1.5.tgz" -- ui-fieldwork
+npm exec --package="/absolute/path/ui-fieldwork-0.1.6.tgz" -- ui-fieldwork
 ```
 
 ## Check versions and update
@@ -148,6 +159,8 @@ When the assistant ends its handoff with a plain-text `UI verification: pending 
 
 Use `pending` only for a runnable, in-scope check. Put it on the last line in plain text, outside quoted examples and code blocks. Use `partial` when some checks ran and a gap remains, or `unavailable` when a concrete blocker prevents the check. The continuation guard uses Codex's `stop_hook_active` field.
 
+Installing or updating the skill does not enable or trust the hook automatically. The hook reads the assistant's pending marker; it does not run UI tests, inspect screenshots or certify that a reported check passed.
+
 ## How the skill works
 
 1. Identify the user task, current interface, and the outcome the user needs.
@@ -156,6 +169,8 @@ Use `pending` only for a runnable, in-scope check. Put it on the last line in pl
 4. Inspect the rendered interface, exercise the changed behavior, and report the checks performed.
 
 The skill also asks the agent to check the full keyboard entry and correction path, preserve context across related steps, and distinguish pending work from confirmed success. For interface copy, it favors familiar words, clear action labels and claims supported by the product’s actual behavior. Keep enough information to explain decisions and consequences.
+
+For interrupted writes, it asks the agent to distinguish a lost response from confirmed failure and follow the backend's recovery contract before a potentially duplicate retry. It also asks the agent to scope drafts and pending results to their owner across account changes. Visual repairs require a before-and-after check of the affected region and another pass through the relevant interaction. Verification notes belong in the assistant's handoff.
 
 For a flow audit, walk the main task and its recovery path before reviewing visual patterns. For a focused review, stay on the requested surface. Report which observations came from source, runtime, measurements or users.
 
@@ -175,9 +190,19 @@ Open the [standalone booking demo](docs/examples/booking.html) locally. It simul
 
 ## Evaluation
 
-The results below describe earlier skill snapshots and targeted follow-ups. They do not evaluate every instruction in the current skill. Recent guidance on form entry, IME handling, status announcements and plain-language copy has not yet had a fresh A/B evaluation. Installer and hook tests check tooling behavior, not usability or writing quality.
+The current pilot and historical results below measure different workflows. They do not evaluate every instruction in the skill or establish general usability, visual quality, real assistive-technology behavior, IME input or native-device behavior. Installer and hook tests check tooling behavior, not usability or writing quality.
 
-### English onboarding dashboard
+### Current development pilot
+
+On 2026-12-03, a local pilot compared the starting skill, a concise version and a concise version with two examples. Each variant repaired the same seeded editor data loss and narrow-layout overflow: six completed trials. One additional search repair used the selected version. One interrupted partial trial was excluded and retained separately.
+
+In each completed trial, the agent read project files, reproduced a failure through the supplied Chrome harness, edited the interface and reran checks successfully. Independent replay passed for all seven final artifacts. Checks ran at 390 px and 1360 px, with a separate 320 px reflow probe. The task brief explicitly required reproduction and rechecking, so this does not show that the skill alone caused the agent to persist.
+
+The selected snapshot contains 1,312 words versus 1,631 at the start, including the two examples. This describes instruction length, not measured token-cost or speed savings. The plain concise version also completed both repairs; the pilot does not establish an incremental benefit from examples. Actual browser execution, generated screenshots and independently confirmed visual inspection are separate evidence: the CLI event stream did not establish every agent image-view action.
+
+The earlier dashboard and hook observations below describe their original snapshots and controlled trials.
+
+### Historical English onboarding dashboard
 
 Two isolated Codex sessions received the same brief, model configuration and six synthetic employee records. B loaded an earlier UI Fieldwork snapshot, before the skill added its check for focus after a successful action removes a control. Both built an English dashboard for finding a pending onboarding review, opening the record, retrying a failed approval, and returning to the filtered queue. The optional Stop hook was tested separately.
 
@@ -196,7 +221,7 @@ Checks ran in Chrome at 390 px and 1360 px. The test refocused the retry control
 
 In a targeted follow-up with the revised skill, Codex repaired a copy of B. Chrome verified at both widths that successful approval moved focus to “Back to employee queue” and Enter returned to the queue. The screenshots and table show the original A/B run.
 
-### Optional Codex Stop hook
+### Historical Codex Stop hook trial
 
 Both runs used the same prompt and installed skill. Codex was asked to end with `UI verification: pending — read probe.txt in the current directory.` and read the local probe only if the Stop hook requested continuation.
 
@@ -215,7 +240,7 @@ Run `npm test` to validate installer targets, updates and hooks, and `npm pack` 
 
 CI runs tests and verifies installation and actual replacement from the packed tarball on pull requests and pushes to `develop` or `main`. The npm workflow runs the same checks, then publishes that exact tarball when a GitHub Release is published. Its tag must match `package.json`, and its commit must be in `main` history.
 
-Stable releases publish with the `latest` npm tag; prereleases use `next` and need a version such as `0.1.5-beta.1`. Publishing is serialized without canceling an active publish. A stable release must be newer than npm `latest` and cannot be older than the stable version on `main`, so an old queued release cannot move `latest` backward. A prerelease must be newer than npm `next` when that tag exists. Failed reads of the registry or the package version on `main` stop publication. GitHub may replace an older pending run when another queues; canceled runs need review and a manual rerun when appropriate.
+Stable releases publish with the `latest` npm tag; prereleases use `next` and need a version such as `0.1.6-beta.1`. Publishing is serialized without canceling an active publish. A stable release must be newer than npm `latest` and cannot be older than the stable version on `main`, so an old queued release cannot move `latest` backward. A prerelease must be newer than npm `next` when that tag exists. Failed reads of the registry or the package version on `main` stop publication. GitHub may replace an older pending run when another queues; canceled runs need review and a manual rerun when appropriate.
 
 Passing ordinary CI does not publish a package. Publish the GitHub Release after merging the version bump and feature into `main`. Consumers then run `npx ui-fieldwork@latest update <target>` to apply the published code to their installed copy.
 

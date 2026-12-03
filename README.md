@@ -6,11 +6,11 @@ Use it for a single control, a complete flow, or a redesign. The same workflow a
 
 **Status:** Early preview. Install from npm, a local checkout, or a tarball. The Codex hook is optional.
 
-[Development changes](#unreleased-development-changes) · [Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Other install methods](#other-ways-to-install) · [Codex hook](#optional-codex-verification-hook) · [Workflow](#how-the-skill-works) · [Evaluation](#evaluation) · [Worked example](#worked-example-booking-recovery)
+[Release candidate](#release-candidate-016) · [Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Other install methods](#other-ways-to-install) · [Codex hook](#optional-codex-verification-hook) · [Workflow](#how-the-skill-works) · [Evaluation](#evaluation) · [Worked example](#worked-example-booking-recovery)
 
-## Unreleased development changes
+## Release candidate 0.1.6
 
-This checkout contains development changes beyond the 0.1.5 notes below. The package version is still `0.1.5`; running `npx ui-fieldwork@latest` retrieves the published package, not unpublished changes in this checkout. Use the local installer or a tarball built from this checkout to try them.
+This branch prepares version `0.1.6` with the changes below. Running `npx ui-fieldwork@latest` retrieves the published package, not unpublished changes on this branch. Use the local installer or a tarball built from this checkout to try the release candidate.
 
 - Condensed instructions with brief save-feedback and booking-recovery examples. Adapt examples to the product's behavior, language and voice.
 - Explicit handling of unknown write outcomes, backend retry contracts, newer edits and account-scoped drafts or pending results.
@@ -102,7 +102,7 @@ Copy the entire [`skills/ui-fieldwork/`](skills/ui-fieldwork/) folder into the s
 Run `npm pack` in the UI Fieldwork checkout. Then run this from the target project, substituting the absolute path to the tarball. Append `install <target> --global` or `install <target> --project` to bypass the menu.
 
 ```sh
-npm exec --package="/absolute/path/ui-fieldwork-0.1.5.tgz" -- ui-fieldwork
+npm exec --package="/absolute/path/ui-fieldwork-0.1.6.tgz" -- ui-fieldwork
 ```
 
 ## Check versions and update
@@ -240,7 +240,7 @@ Run `npm test` to validate installer targets, updates and hooks, and `npm pack` 
 
 CI runs tests and verifies installation and actual replacement from the packed tarball on pull requests and pushes to `develop` or `main`. The npm workflow runs the same checks, then publishes that exact tarball when a GitHub Release is published. Its tag must match `package.json`, and its commit must be in `main` history.
 
-Stable releases publish with the `latest` npm tag; prereleases use `next` and need a version such as `0.1.5-beta.1`. Publishing is serialized without canceling an active publish. A stable release must be newer than npm `latest` and cannot be older than the stable version on `main`, so an old queued release cannot move `latest` backward. A prerelease must be newer than npm `next` when that tag exists. Failed reads of the registry or the package version on `main` stop publication. GitHub may replace an older pending run when another queues; canceled runs need review and a manual rerun when appropriate.
+Stable releases publish with the `latest` npm tag; prereleases use `next` and need a version such as `0.1.6-beta.1`. Publishing is serialized without canceling an active publish. A stable release must be newer than npm `latest` and cannot be older than the stable version on `main`, so an old queued release cannot move `latest` backward. A prerelease must be newer than npm `next` when that tag exists. Failed reads of the registry or the package version on `main` stop publication. GitHub may replace an older pending run when another queues; canceled runs need review and a manual rerun when appropriate.
 
 Passing ordinary CI does not publish a package. Publish the GitHub Release after merging the version bump and feature into `main`. Consumers then run `npx ui-fieldwork@latest update <target>` to apply the published code to their installed copy.
 

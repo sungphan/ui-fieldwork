@@ -236,16 +236,4 @@ Both runs used the same prompt and installed skill. Codex was asked to end with 
 
 Run `npm test` to validate installer targets, updates and hooks, and `npm pack` to build the distributable. See the [MIT license](LICENSE).
 
-### Release to npm
-
-CI runs tests and verifies installation and actual replacement from the packed tarball on pull requests and pushes to `develop` or `main`. The npm workflow runs the same checks, then publishes that exact tarball when a GitHub Release is published. Its tag must match `package.json`, and its commit must be in `main` history.
-
-Stable releases publish with the `latest` npm tag; prereleases use `next` and need a version such as `0.1.5-beta.1`. Publishing is serialized without canceling an active publish. A stable release must be newer than npm `latest` and cannot be older than the stable version on `main`, so an old queued release cannot move `latest` backward. A prerelease must be newer than npm `next` when that tag exists. Failed reads of the registry or the package version on `main` stop publication. GitHub may replace an older pending run when another queues; canceled runs need review and a manual rerun when appropriate.
-
-Passing ordinary CI does not publish a package. Publish the GitHub Release after merging the version bump and feature into `main`. Consumers then run `npx ui-fieldwork@latest update <target>` to apply the published code to their installed copy.
-
-Before publishing the first release through Actions, configure
-[npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) for
-owner `sungphan`, repository `ui-fieldwork`, and workflow filename
-`publish.yml`. Allow the direct `npm publish` action. Publish the GitHub Release
-after the workflow is on `main` and the trusted publisher is configured.
+For maintainer release instructions, see [Releasing](https://github.com/sungphan/ui-fieldwork/blob/main/docs/RELEASING.md).

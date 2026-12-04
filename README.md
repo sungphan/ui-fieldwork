@@ -6,18 +6,31 @@ Use it for a single control, a complete flow, or a redesign. The same workflow a
 
 **Status:** Early preview. Install from npm, a local checkout, or a tarball. The Codex hook is optional.
 
-[What’s new](#whats-new-in-016) · [Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Other install methods](#other-ways-to-install) · [Codex hook](#optional-codex-verification-hook) · [Workflow](#how-the-skill-works) · [Evaluation](#evaluation) · [Worked example](#worked-example-booking-recovery)
+[What’s new](#whats-new-in-017) · [Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Other install methods](#other-ways-to-install) · [Codex hook](#optional-codex-verification-hook) · [Workflow](#how-the-skill-works) · [Evaluation](#evaluation) · [Worked example](#worked-example-booking-recovery)
+
+## What’s new in 0.1.7
+
+Version `0.1.7` adds task-specific interaction contracts to the standalone skill:
+
+- Navigation checks for copied URLs, reload and Back/Forward, with restored filters, focus and scroll context.
+- Keyboard and selection checks for composite widgets, nested overlays and changing option lists.
+- Data-table guidance for sorting, bulk-selection scope and focus after rows change, without requiring an interactive grid.
+- Locale-aware values that keep displayed dates, amounts and time zones separate from canonical data.
+- Performance checks tied to a real action and dataset, plus recovery when resources fail to load.
+- Server-validation errors mapped back to fields, with working error-summary links.
+
+Apply only the contracts relevant to the changed surface. The skill stays self-contained; no extra skill or framework is required. `npx ui-fieldwork@latest` installs the latest published version; use the local installer or a tarball for checkout changes.
 
 ## What’s new in 0.1.6
 
-Version `0.1.6` is published on npm. Run `npx ui-fieldwork@latest` to install the latest release, or `npx ui-fieldwork@0.1.6` to use this version explicitly.
+Version `0.1.6` introduced the changes below. Run `npx ui-fieldwork@0.1.6` to use that version explicitly.
 
 - Condensed instructions with brief save-feedback and booking-recovery examples. Adapt examples to the product's behavior, language and voice.
 - Explicit handling of unknown write outcomes, backend retry contracts, newer edits and account-scoped drafts or pending results.
 - Clearer reflow, forced-color and accessibility-evidence guidance, plus before/after checks for visual repairs.
 - Verification notes stay in the assistant's handoff, outside the product interface.
 
-The local repair pilot is described under [Evaluation](#current-development-pilot). These changes do not establish a general quality improvement over earlier versions.
+The local repair pilot is described under [Evaluation](#historical-repair-workflow-pilot). These changes do not establish a general quality improvement over earlier versions.
 
 ## What’s new in 0.1.5
 
@@ -102,7 +115,7 @@ Copy the entire [`skills/ui-fieldwork/`](skills/ui-fieldwork/) folder into the s
 Run `npm pack` in the UI Fieldwork checkout. Then run this from the target project, substituting the absolute path to the tarball. Append `install <target> --global` or `install <target> --project` to bypass the menu.
 
 ```sh
-npm exec --package="/absolute/path/ui-fieldwork-0.1.6.tgz" -- ui-fieldwork
+npm exec --package="/absolute/path/ui-fieldwork-0.1.7.tgz" -- ui-fieldwork
 ```
 
 ## Check versions and update
@@ -174,6 +187,8 @@ For interrupted writes, it asks the agent to distinguish a lost response from co
 
 For a flow audit, walk the main task and its recovery path before reviewing visual patterns. For a focused review, stay on the requested surface. Report which observations came from source, runtime, measurements or users.
 
+For navigation, complex widgets, data tables, localized values and performance work, the agent selects the relevant interaction contract and exercises its failure case. Small visual fixes do not require a new router, custom control or fallback architecture.
+
 See the [skill instructions](skills/ui-fieldwork/SKILL.md) for the complete workflow.
 
 ## Worked example: booking recovery
@@ -190,9 +205,13 @@ Open the [standalone booking demo](docs/examples/booking.html) locally. It simul
 
 ## Evaluation
 
-The current pilot and historical results below measure different workflows. They do not evaluate every instruction in the skill or establish general usability, visual quality, real assistive-technology behavior, IME input or native-device behavior. Installer and hook tests check tooling behavior, not usability or writing quality.
+The 0.1.7 interaction contracts extend the skill beyond the snapshots evaluated below. The pilot and historical results measure different workflows. They do not evaluate every instruction in the skill or establish general usability, visual quality, real assistive-technology behavior, IME input or native-device behavior. Installer and hook tests check tooling behavior, not usability or writing quality.
 
-### Current development pilot
+### 0.1.7 check calibration
+
+On 2026-12-04, local Chrome checks at 320 and 1360 CSS px detected five deliberately seeded defects: history entries per keystroke, stale results after Back, a missing active option, a shifted date-only value and a localized string sent as canonical data. Positive controls passed, including copied URLs, reload, Back/Forward and Escape focus. These synthetic fixtures calibrate the checks; they do not measure agent generation quality, screen-reader speech or field performance.
+
+### Historical repair-workflow pilot
 
 On 2026-12-03, a local pilot compared the starting skill, a concise version and a concise version with two examples. Each variant repaired the same seeded editor data loss and narrow-layout overflow: six completed trials. One additional search repair used the selected version. One interrupted partial trial was excluded and retained separately.
 

@@ -1,6 +1,6 @@
 {
   "name": "ui-fieldwork",
-  "version": "0.1.5",
+  "version": "0.1.7",
   "description": "A standalone design, build, and verification skill for coding agents",
   "license": "MIT",
   "type": "module",

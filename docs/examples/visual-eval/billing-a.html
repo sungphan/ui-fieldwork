@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan &amp; billing · Settings · Ledgerly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f7f5ef;
+    --surface: #fffdf8;
+    --ink: #1b1e1c;
+    --ink-2: #4c524e;
+    --ink-3: #6b706b;
+    --rule: #e2ddd0;
+    --rule-strong: #cdc6b4;
+    --accent: #1d5c45;
+    --accent-ink: #ffffff;
+    --accent-soft: #e5efe9;
+    --danger: #a8281c;
+    --danger-soft: #fbece9;
+    --warn: #8a5300;
+    --warn-soft: #fbf1df;
+    --ok: #1d6b41;
+    --ok-soft: #e6f2ea;
+    --focus: #2357c6;
+    --radius: 6px;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "IBM Plex Serif", Georgia, serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 400 15px/1.5 var(--sans);
+  }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .skip { position: absolute; left: 8px; top: -60px; background: var(--ink); color: #fff; padding: 8px 12px; z-index: 10; border-radius: var(--radius); }
+  .skip:focus { top: 8px; }
+
+  /* Shell */
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 12px 24px; border-bottom: 1px solid var(--rule); background: var(--surface); }
+  .logo { font: 600 17px/1 var(--serif); letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; }
+  .logo-mark { width: 22px; height: 22px; border-radius: 4px; background: var(--accent); display: grid; place-items: center; }
+  .logo-mark::before { content: ""; width: 10px; height: 2px; background: #fff; box-shadow: 0 -4px 0 #fff, 0 4px 0 #fff; }
+  .workspace { margin-left: auto; color: var(--ink-2); font-size: 14px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .workspace strong { color: var(--ink); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; background: #d9d2bf; color: var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none; }
+
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); max-width: 1280px; margin: 0 auto; }
+  .side { padding: 28px 16px 28px 24px; }
+  .side h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); font-weight: 600; margin: 0 0 8px 10px; }
+  .side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .side a { display: block; padding: 8px 10px; border-radius: var(--radius); color: var(--ink-2); text-decoration: none; font-size: 14px; white-space: nowrap; }
+  .side a:hover { background: #efebe1; color: var(--ink); }
+  .side a[aria-current="page"] { background: var(--ink); color: #fff; font-weight: 500; }
+
+  main { padding: 28px 32px 64px; min-width: 0; }
+  .page-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 20px; }
+  h1 { font: 600 28px/1.2 var(--serif); letter-spacing: -0.015em; margin: 0; }
+  .page-head p { margin: 0; color: var(--ink-2); font-size: 14px; }
+
+  h2.sec { font: 600 13px/1.3 var(--sans); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); margin: 0; }
+  .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+  .panel-body { padding: 20px; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .stack { display: grid; gap: 20px; }
+
+  /* Buttons */
+  .btn { font: 500 14px/1 var(--sans); display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: var(--radius); border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .btn:hover { background: #f1ede3; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn-primary:hover { background: #164a37; }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #8d2016; }
+  .btn-ghost { border-color: transparent; background: transparent; color: var(--accent); padding: 0 10px; }
+  .btn-ghost:hover { background: var(--accent-soft); }
+  .btn[aria-disabled="true"], .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn[aria-busy="true"] { cursor: progress; }
+  .btn[aria-busy="true"]::before { content: ""; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .btn[aria-busy="true"]::before { animation: none; border-right-color: currentColor; opacity: .6; } }
+
+  /* Notices */
+  .notice { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 4px 12px; padding: 14px 16px; border-radius: 8px; border: 1px solid; font-size: 14px; }
+  .notice::before { content: ""; width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: currentColor; grid-row: span 3; }
+  .notice p { margin: 0; color: var(--ink); }
+  .notice .title { font-weight: 600; }
+  .notice .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .notice-danger { background: var(--danger-soft); border-color: #efc7c1; color: var(--danger); }
+  .notice-warn { background: var(--warn-soft); border-color: #ecd6ae; color: var(--warn); }
+  .notice-ok { background: var(--ok-soft); border-color: #bcdcc8; color: var(--ok); }
+  .notice-info { background: #eef1f6; border-color: #cfd7e6; color: #34507f; }
+  .msg-slot:empty { display: none; }
+  .msg-slot { margin-top: 16px; }
+  #pastDue { margin-bottom: 20px; }
+
+  /* Plan */
+  .plan-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: flex-start; }
+  .plan-name { font: 600 26px/1.1 var(--serif); margin: 0; letter-spacing: -0.01em; }
+  .plan-price { margin: 6px 0 0; color: var(--ink-2); }
+  .plan-price .num { color: var(--ink); }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0; margin: 20px 0 0; border-top: 1px solid var(--rule); }
+  .facts div { padding: 12px 16px 0 0; }
+  .facts div + div { padding-left: 16px; border-left: 1px solid var(--rule); }
+  .facts dt { font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
+  .facts dd { margin: 2px 0 0; font-size: 17px; }
+  .facts dd small { display: block; font-family: var(--sans); font-size: 13px; color: var(--ink-3); letter-spacing: 0; }
+
+  .seats { margin-top: 24px; padding-top: 20px; border-top: 1px dashed var(--rule-strong); }
+  .seats-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .seats-head h3 { margin: 0; font-size: 16px; font-weight: 600; }
+  .meter { display: grid; grid-template-columns: repeat(var(--total), minmax(0,1fr)); gap: 3px; margin: 12px 0 6px; }
+  .meter span { height: 14px; border-radius: 2px; background: #e7e2d5; }
+  .meter span.used { background: var(--ink); }
+  .meter span.added { background: var(--accent); }
+  .meter span.removing { background: repeating-linear-gradient(135deg, #e7e2d5 0 3px, #cfc7b3 3px 6px); }
+  .meter-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); margin: 0; padding: 0; list-style: none; }
+  .meter-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+  .seat-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin-top: 16px; }
+  .field label, .field .label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+  .stepper { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  .stepper button { width: 44px; height: 44px; border: 0; background: transparent; font: 500 20px/1 var(--sans); color: var(--ink); cursor: pointer; }
+  .stepper button:hover { background: #f1ede3; }
+  .stepper input { width: 64px; height: 44px; border: 0; border-left: 1px solid var(--rule); border-right: 1px solid var(--rule); text-align: center; font: 500 17px var(--mono); color: var(--ink); background: transparent; -moz-appearance: textfield; }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .stepper:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .stepper input:focus-visible, .stepper button:focus-visible { outline: none; background: #eef1f6; }
+  .stepper.invalid { border-color: var(--danger); }
+  .seat-summary { flex: 1 1 260px; font-size: 14px; color: var(--ink-2); min-height: 44px; display: flex; align-items: center; }
+  .seat-summary p { margin: 0; }
+  .seat-summary strong { color: var(--ink); font-weight: 600; }
+  .field-error { color: var(--danger); font-size: 14px; margin: 8px 0 0; display: flex; gap: 6px; }
+  .field-error:empty { display: none; }
+  .field-error::before { content: "!"; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--danger); color: #fff; font: 600 12px/18px var(--sans); text-align: center; margin-top: 1px; }
+  .pending-change { margin-top: 12px; font-size: 14px; color: var(--ink-2); }
+  .pending-change:empty { display: none; }
+
+  /* Usage */
+  .usage { display: grid; gap: 20px; }
+  .usage-item h3 { margin: 0; font-size: 14px; font-weight: 500; color: var(--ink-2); }
+  .usage-figure { display: flex; align-items: baseline; gap: 10px; margin-top: 2px; flex-wrap: wrap; }
+  .usage-figure .num { font-size: 30px; font-weight: 500; color: var(--ink); line-height: 1.1; }
+  .usage-figure span:not(.num) { font-size: 13px; color: var(--ink-3); }
+  .bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 48px; margin-top: 10px; }
+  .bars span { background: var(--accent); border-radius: 2px 2px 0 0; min-height: 2px; opacity: .85; }
+  .bars span.zero { background: var(--rule-strong); }
+  .bar-labels { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; font: 11px var(--mono); color: var(--ink-3); margin-top: 4px; text-align: center; }
+  .usage-note { font-size: 13px; color: var(--ink-3); margin: 0; border-top: 1px solid var(--rule); padding-top: 12px; }
+
+  /* Payment */
+  .card-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .card-chip { width: 52px; height: 34px; border-radius: 5px; background: #1a1f71; color: #fff; display: grid; place-items: center; font: italic 700 13px/1 var(--sans); letter-spacing: .02em; flex: none; }
+  .card-chip.mc { background: #252525; font-style: normal; }
+  .card-chip.amex { background: #2e77bc; font-style: normal; font-size: 11px; }
+  .card-chip.generic { background: #555; font-style: normal; font-size: 11px; }
+  .card-meta { min-width: 0; flex: 1 1 160px; }
+  .card-meta p { margin: 0; }
+  .card-meta .sub { color: var(--ink-3); font-size: 13px; }
+  .billing-email { margin: 16px 0 0; font-size: 14px; color: var(--ink-2); }
+
+  form.card-form { margin-top: 20px; padding-top: 20px; border-top: 1px dashed var(--rule-strong); display: grid; gap: 14px; }
+  form.card-form[hidden] { display: none; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .input { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--rule-strong); border-radius: var(--radius); background: #fff; font: 400 16px var(--sans); color: var(--ink); }
+  .input.mono { font-family: var(--mono); letter-spacing: .02em; }
+  .input:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; border-color: var(--focus); }
+  .input[aria-invalid="true"] { border-color: var(--danger); }
+  .hint { font-size: 13px; color: var(--ink-3); margin: 4px 0 0; }
+  .field .field-error { margin-top: 6px; }
+  .form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .error-summary { border: 1px solid #efc7c1; background: var(--danger-soft); border-radius: 8px; padding: 12px 16px; font-size: 14px; }
+  .error-summary h3 { margin: 0 0 6px; font-size: 14px; color: var(--danger); }
+  .error-summary ul { margin: 0; padding-left: 18px; }
+  .error-summary a { color: var(--danger); }
+  .sim-note { font-size: 13px; color: var(--ink-3); margin: 0; }
+
+  /* Invoices */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  caption { text-align: left; }
+  th { text-align: left; font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); padding: 10px 20px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  td { padding: 12px 20px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tr.row-failed td { background: #fdf6f4; }
+  td.amount, th.amount { text-align: right; }
+  td.action, th.action { text-align: right; white-space: nowrap; }
+  .inv-date { display: block; color: var(--ink); }
+  .inv-no { display: block; font: 12px var(--mono); color: var(--ink-3); }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .status-paid { color: var(--ok); background: var(--ok-soft); }
+  .status-failed { color: var(--danger); background: var(--danger-soft); }
+  .status-checking { color: var(--warn); background: var(--warn-soft); }
+  .row-actions { display: inline-flex; gap: 4px; justify-content: flex-end; flex-wrap: wrap; }
+  .btn-sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
+
+  /* Dialog */
+  dialog { border: 0; padding: 0; border-radius: 10px; background: var(--surface); color: var(--ink); width: min(880px, calc(100vw - 32px)); max-height: calc(100vh - 32px); box-shadow: 0 24px 64px rgba(20, 24, 20, .28); }
+  dialog::backdrop { background: rgba(27, 30, 28, .45); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 20px 24px 12px; position: sticky; top: 0; background: var(--surface); z-index: 1; }
+  .dlg-head h2 { font: 600 22px/1.2 var(--serif); margin: 0; }
+  .dlg-head p { margin: 4px 0 0; color: var(--ink-2); font-size: 14px; }
+  .icon-btn { width: 40px; height: 40px; border-radius: var(--radius); border: 1px solid transparent; background: transparent; cursor: pointer; font-size: 22px; line-height: 1; color: var(--ink-2); flex: none; }
+  .icon-btn:hover { background: #f1ede3; }
+  .dlg-body { padding: 8px 24px 20px; }
+  .dlg-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 16px 24px 20px; border-top: 1px solid var(--rule); position: sticky; bottom: 0; background: var(--surface); }
+
+  fieldset.plans { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  fieldset.plans legend { padding: 0; margin-bottom: 10px; font-weight: 500; font-size: 14px; }
+  .plan-opt { position: relative; display: flex; flex-direction: column; border: 1px solid var(--rule-strong); border-radius: 8px; padding: 16px; cursor: pointer; background: #fff; }
+  .plan-opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .plan-opt:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: #f8fbf9; }
+  .plan-opt:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .plan-opt:has(input:disabled) { cursor: not-allowed; background: #f4f2ec; }
+  .plan-opt .radio { position: absolute; top: 16px; right: 16px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--rule-strong); background: #fff; }
+  .plan-opt:has(input:checked) .radio { border-color: var(--accent); box-shadow: inset 0 0 0 4px #fff; background: var(--accent); }
+  .plan-opt h3 { margin: 0; font: 600 18px/1.2 var(--serif); }
+  .plan-opt .tag { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); background: #ece8dd; padding: 2px 6px; border-radius: 3px; margin-top: 6px; align-self: flex-start; }
+  .plan-opt .per { margin: 12px 0 0; font-size: 14px; color: var(--ink-2); }
+  .plan-opt .per .num { font-size: 22px; color: var(--ink); }
+  .plan-opt .total { margin: 2px 0 0; font-size: 13px; color: var(--ink-3); }
+  .plan-opt ul { margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--rule); list-style: none; font-size: 13px; color: var(--ink-2); display: grid; gap: 4px; }
+  .plan-opt li::before { content: "– "; color: var(--ink-3); }
+  .plan-opt .why-not { margin: 10px 0 0; font-size: 13px; color: var(--danger); }
+
+  .compare { margin-top: 20px; }
+  .compare table { font-size: 13px; }
+  .compare th, .compare td { padding: 8px 12px; }
+  .compare th[scope="row"] { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--ink-2); font-weight: 400; }
+  .compare td { text-align: center; }
+  .compare col.sel { background: #f1f7f3; }
+  .proration { margin-top: 20px; }
+
+  /* Demo controls */
+  .demo { margin-top: 32px; border: 1px dashed var(--rule-strong); border-radius: 8px; padding: 12px 16px; font-size: 14px; color: var(--ink-2); }
+  .demo summary { cursor: pointer; font-weight: 500; color: var(--ink); min-height: 32px; display: flex; align-items: center; }
+  .demo p { margin: 8px 0; }
+  .demo select { height: 40px; font: inherit; border: 1px solid var(--rule-strong); border-radius: var(--radius); padding: 0 8px; background: #fff; color: var(--ink); max-width: 100%; }
+
+  /* Narrow */
+  @media (max-width: 1080px) {
+    .grid { grid-template-columns: minmax(0,1fr); }
+    .usage { grid-template-columns: 1fr 1fr; }
+    .usage-note { grid-column: 1 / -1; }
+  }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0,1fr); }
+    .side { padding: 0; border-bottom: 1px solid var(--rule); background: var(--surface); }
+    .side h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .side ul { display: flex; overflow-x: auto; gap: 4px; padding: 8px 12px; scroll-padding: 12px; scrollbar-width: thin; }
+    .side a { padding: 8px 12px; }
+    main { padding: 20px 16px 48px; }
+    fieldset.plans { grid-template-columns: minmax(0,1fr); }
+  }
+  @media (max-width: 600px) {
+    .topbar { padding: 10px 16px; }
+    .workspace .ws-label { display: none; }
+    h1 { font-size: 24px; }
+    .panel-head, .panel-body { padding-left: 16px; padding-right: 16px; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .facts div:nth-child(3) { grid-column: 1 / -1; padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); margin-top: 12px; }
+    .usage { grid-template-columns: minmax(0,1fr); }
+    .form-row { grid-template-columns: 1fr 1fr; }
+    .form-row .field:first-child { grid-column: 1 / -1; }
+    th, td { padding-left: 12px; padding-right: 12px; }
+    th:first-child, td:first-child { padding-left: 16px; }
+    th:last-child, td:last-child { padding-right: 16px; }
+    .col-desc { display: none; }
+    .dlg-head, .dlg-body, .dlg-foot { padding-left: 16px; padding-right: 16px; }
+    .dlg-foot .btn { flex: 1 1 auto; }
+    dialog { width: calc(100vw - 16px); max-height: calc(100vh - 16px); }
+    .compare .table-wrap { margin: 0 -16px; }
+    .btn-label-long { display: none; }
+  }
+  @media (min-width: 601px) { .btn-label-short { display: none; } }
+  @media (forced-colors: active) {
+    .meter span.used, .meter span.added, .bars span { background: CanvasText; }
+    .side a[aria-current="page"] { outline: 2px solid CanvasText; }
+    .plan-opt:has(input:checked) { outline: 3px solid Highlight; }
+    .status { border: 1px solid CanvasText; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a class="logo" href="#main"><span class="logo-mark" aria-hidden="true"></span>Ledgerly</a>
+  <div class="workspace">
+    <span class="ws-label">Workspace</span>
+    <strong>Northwind Creative</strong>
+    <span class="avatar" aria-label="Signed in as Maya Okafor, admin" role="img">MO</span>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" aria-labelledby="settingsNavTitle">
+    <h2 id="settingsNavTitle">Settings</h2>
+    <ul>
+      <li><a href="#workspace">Workspace</a></li>
+      <li><a href="#members">Members</a></li>
+      <li><a href="#billing" aria-current="page">Plan &amp; billing</a></li>
+      <li><a href="#invoice-defaults">Invoice defaults</a></li>
+      <li><a href="#integrations">Integrations</a></li>
+      <li><a href="#notifications">Notifications</a></li>
+    </ul>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <div class="page-head">
+      <h1>Plan &amp; billing</h1>
+      <p>Billed monthly in USD on the 3rd. Prices exclude tax.</p>
+    </div>
+
+    <div id="pastDue"></div>
+
+    <div class="grid">
+      <div class="stack">
+        <section class="panel" aria-labelledby="planTitle">
+          <div class="panel-head">
+            <h2 class="sec" id="planTitle">Current plan</h2>
+            <button type="button" class="btn" id="openPlans">Change plan</button>
+          </div>
+          <div class="panel-body">
+            <div class="plan-top">
+              <div>
+                <p class="plan-name" id="planName">Studio</p>
+                <p class="plan-price"><span class="num" id="planPerSeat">$12</span> per seat / month</p>
+              </div>
+            </div>
+            <dl class="facts">
+              <div><dt>Monthly total</dt><dd class="num" id="factTotal">$192.00<small>16 seats</small></dd></div>
+              <div><dt>Next renewal</dt><dd class="num" id="factRenew">3 Jan 2027<small>Visa •••• 4242</small></dd></div>
+              <div><dt>Seat limit</dt><dd class="num" id="factLimit">30<small>on Studio</small></dd></div>
+            </dl>
+
+            <div class="seats" aria-labelledby="seatsTitle">
+              <div class="seats-head">
+                <h3 id="seatsTitle">Seats</h3>
+                <p class="num" id="seatCount" style="margin:0;font-size:14px;color:var(--ink-2)">14 of 16 used</p>
+              </div>
+              <div class="meter" id="meter" aria-hidden="true"></div>
+              <ul class="meter-legend" id="meterLegend"></ul>
+
+              <form class="seat-form" id="seatForm" novalidate>
+                <div class="field">
+                  <label for="seatInput">Total seats</label>
+                  <div class="stepper" id="stepper">
+                    <button type="button" id="seatMinus" aria-label="Remove one seat">−</button>
+                    <input id="seatInput" name="seats" type="number" inputmode="numeric" min="1" step="1" value="16" aria-describedby="seatSummary seatError">
+                    <button type="button" id="seatPlus" aria-label="Add one seat">+</button>
+                  </div>
+                </div>
+                <div class="seat-summary" id="seatSummary"><p>Change the number to see the cost before you confirm.</p></div>
+                <button type="submit" class="btn btn-primary" id="seatSubmit">Update seats</button>
+              </form>
+              <p class="field-error" id="seatError"></p>
+              <p class="pending-change" id="pendingChange"></p>
+              <div class="msg-slot" id="seatMsg"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="invTitle" id="invoices">
+          <div class="panel-head">
+            <h2 class="sec" id="invTitle">Invoices</h2>
+            <span style="font-size:13px;color:var(--ink-3)" id="invCount">8 invoices · since Jun 2026</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <caption class="visually-hidden">Ledgerly invoices for Northwind Creative, newest first</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Invoice</th>
+                  <th scope="col" class="col-desc">Description</th>
+                  <th scope="col" class="amount">Amount</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="action"><span class="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="invBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="panel" aria-labelledby="usageTitle">
+          <div class="panel-head">
+            <h2 class="sec" id="usageTitle">Usage this period</h2>
+            <span class="num" style="font-size:13px;color:var(--ink-3)">3–9 Dec</span>
+          </div>
+          <div class="panel-body usage">
+            <div class="usage-item">
+              <h3>Invoices sent</h3>
+              <div class="usage-figure"><span class="num">47</span><span>Unlimited on Studio</span></div>
+              <div class="bars" aria-hidden="true" data-series="4,9,6,0,0,14,14"></div>
+              <div class="bar-labels" aria-hidden="true"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+              <p class="visually-hidden">Daily invoices sent, 3 to 9 December: 4, 9, 6, 0, 0, 14, 14.</p>
+            </div>
+            <div class="usage-item">
+              <h3>Client portal views</h3>
+              <div class="usage-figure"><span class="num">312</span><span>by 41 clients</span></div>
+              <div class="bars" aria-hidden="true" data-series="22,51,48,9,6,88,88"></div>
+              <div class="bar-labels" aria-hidden="true"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+              <p class="visually-hidden">Daily client portal views, 3 to 9 December: 22, 51, 48, 9, 6, 88, 88.</p>
+            </div>
+            <p class="usage-note">Last period (3 Nov – 2 Dec): <span class="num">186</span> invoices sent, <span class="num">1,204</span> portal views. Usage doesn't change your bill on Studio.</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="payTitle" id="payment">
+          <div class="panel-head">
+            <h2 class="sec" id="payTitle">Payment method</h2>
+          </div>
+          <div class="panel-body">
+            <div class="card-row">
+              <span class="card-chip" id="cardChip" aria-hidden="true">VISA</span>
+              <div class="card-meta">
+                <p id="cardLabel">Visa ending in <span class="num">4242</span></p>
+                <p class="sub" id="cardExp">Expires <span class="num">08/27</span></p>
+              </div>
+              <button type="button" class="btn" id="replaceCard" aria-expanded="false" aria-controls="cardForm">Replace card</button>
+            </div>
+            <p class="billing-email">Receipts go to <strong style="font-weight:500;color:var(--ink)">accounts@northwind.studio</strong></p>
+            <div class="msg-slot" id="cardMsg"></div>
+
+            <form class="card-form" id="cardForm" hidden novalidate aria-labelledby="cardFormTitle">
+              <h3 id="cardFormTitle" style="margin:0;font-size:16px;font-weight:600">New card</h3>
+              <p class="sim-note">Demo form: details stay in this page and nothing is charged.</p>
+              <div id="cardErrorSummary" tabindex="-1"></div>
+              <div class="field">
+                <label for="ccName">Name on card</label>
+                <input class="input" id="ccName" name="ccName" autocomplete="cc-name" aria-describedby="ccNameErr">
+                <p class="field-error" id="ccNameErr"></p>
+              </div>
+              <div class="field">
+                <label for="ccNumber">Card number</label>
+                <input class="input mono" id="ccNumber" name="ccNumber" autocomplete="cc-number" inputmode="numeric" aria-describedby="ccNumberHint ccNumberErr">
+                <p class="hint" id="ccNumberHint">Spaces are fine. Try 4000 0000 0000 0002 to see a decline.</p>
+                <p class="field-error" id="ccNumberErr"></p>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="ccExp">Expiry (MM/YY)</label>
+                  <input class="input mono" id="ccExp" name="ccExp" autocomplete="cc-exp" inputmode="numeric" placeholder="MM/YY" aria-describedby="ccExpErr">
+                  <p class="field-error" id="ccExpErr"></p>
+                </div>
+                <div class="field">
+                  <label for="ccCvc">Security code</label>
+                  <input class="input mono" id="ccCvc" name="ccCvc" autocomplete="cc-csc" inputmode="numeric" aria-describedby="ccCvcHint ccCvcErr">
+                  <p class="hint" id="ccCvcHint">3 or 4 digits</p>
+                  <p class="field-error" id="ccCvcErr"></p>
+                </div>
+                <div class="field">
+                  <label for="ccZip">Billing postcode</label>
+                  <input class="input" id="ccZip" name="ccZip" autocomplete="postal-code" aria-describedby="ccZipErr">
+                  <p class="field-error" id="ccZipErr"></p>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="cardSave">Save card</button>
+                <button type="button" class="btn" id="cardCancel">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <details class="demo">
+      <summary>Demo controls: payment outcomes</summary>
+      <p>This page simulates billing. Choose what happens on the next charge (seat additions, plan upgrades and payment retries). It resets to “Succeeds” after each charge.</p>
+      <label for="demoOutcome" style="display:block;font-weight:500;color:var(--ink);margin-bottom:6px">Next charge</label>
+      <select id="demoOutcome">
+        <option value="ok">Succeeds</option>
+        <option value="declined">Is declined by the bank</option>
+        <option value="timeout">Gets no response (outcome unknown)</option>
+      </select>
+    </details>
+  </main>
+</div>
+
+<dialog id="planDialog" aria-labelledby="planDlgTitle" aria-describedby="planDlgDesc">
+  <form method="dialog" id="planForm">
+    <div class="dlg-head">
+      <div>
+        <h2 id="planDlgTitle">Change plan</h2>
+        <p id="planDlgDesc">Prices are per seat, per month. Totals use your <span id="dlgSeats">16</span> seats.</p>
+      </div>
+      <button type="button" class="icon-btn" id="planClose" aria-label="Close">×</button>
+    </div>
+    <div class="dlg-body">
+      <fieldset class="plans" id="planOptions">
+        <legend>Plan</legend>
+      </fieldset>
+
+      <div class="compare">
+        <h3 style="font-size:14px;font-weight:600;margin:0 0 8px">Compare plans</h3>
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">Feature comparison of Starter, Studio and Agency</caption>
+            <colgroup><col><col data-plan="starter"><col data-plan="studio"><col data-plan="agency"></colgroup>
+            <thead><tr><th scope="col"><span class="visually-hidden">Feature</span></th><th scope="col">Starter</th><th scope="col">Studio</th><th scope="col">Agency</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Price per seat</th><td class="num">$6</td><td class="num">$12</td><td class="num">$20</td></tr>
+              <tr><th scope="row">Seats</th><td>Up to 5</td><td>Up to 30</td><td>No limit</td></tr>
+              <tr><th scope="row">Invoices per month</th><td>50</td><td>Unlimited</td><td>Unlimited</td></tr>
+              <tr><th scope="row">Branded client portal</th><td>—</td><td>Yes</td><td>Yes</td></tr>
+              <tr><th scope="row">Recurring invoices &amp; reminders</th><td>—</td><td>Yes</td><td>Yes</td></tr>
+              <tr><th scope="row">Multiple billing entities</th><td>—</td><td>—</td><td>Yes</td></tr>
+              <tr><th scope="row">SAML single sign-on</th><td>—</td><td>—</td><td>Yes</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="proration" id="proration" aria-live="polite"></div>
+      <div class="msg-slot" id="planMsg"></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" id="planCancel">Cancel</button>
+      <button type="button" class="btn btn-primary" id="planConfirm">Switch plan</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="visually-hidden" role="status" aria-live="polite" id="announcer"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---- Data (canonical values; display strings are derived) ----
+  var TODAY = Date.UTC(2026, 11, 9);
+  var PERIOD_START = Date.UTC(2026, 11, 3);
+  var PERIOD_END = Date.UTC(2027, 0, 3);
+  var GRACE_END = Date.UTC(2026, 11, 17);
+  var DAY = 86400000;
+  var PERIOD_DAYS = Math.round((PERIOD_END - PERIOD_START) / DAY);      // 31
+  var DAYS_LEFT = Math.round((PERIOD_END - TODAY) / DAY);               // 25
+
+  var PLANS = {
+    starter: { id: "starter", name: "Starter", perSeat: 600, maxSeats: 5, blurb: "Freelancers and tiny teams", features: ["Up to 5 seats", "50 invoices a month", "Ledgerly-branded portal"] },
+    studio:  { id: "studio",  name: "Studio",  perSeat: 1200, maxSeats: 30, blurb: "Most agencies", features: ["Up to 30 seats", "Unlimited invoices", "Branded client portal", "Recurring invoices"] },
+    agency:  { id: "agency",  name: "Agency",  perSeat: 2000, maxSeats: Infinity, blurb: "Multi-entity teams", features: ["No seat limit", "Multiple billing entities", "SAML single sign-on", "Everything in Studio"] }
+  };
+
+  var state = {
+    plan: "studio",
+    scheduledPlan: null,
+    seats: 16,
+    scheduledSeats: null,
+    used: 14,
+    card: { brand: "Visa", last4: "4242", exp: "08/27" },
+    invoices: [
+      { id: "LED-2026-012", date: Date.UTC(2026, 11, 3), desc: "Studio · 16 seats · Dec 2026", cents: 19200, status: "failed", reason: "Declined by card issuer (insufficient funds)" },
+      { id: "LED-2026-011", date: Date.UTC(2026, 10, 3), desc: "Studio · 16 seats · Nov 2026", cents: 19200, status: "paid" },
+      { id: "LED-2026-010", date: Date.UTC(2026, 9, 14), desc: "2 seats added, prorated 20 of 31 days", cents: 1548, status: "paid" },
+      { id: "LED-2026-009", date: Date.UTC(2026, 9, 3), desc: "Studio · 14 seats · Oct 2026", cents: 16800, status: "paid" },
+      { id: "LED-2026-008", date: Date.UTC(2026, 8, 3), desc: "Studio · 14 seats · Sep 2026", cents: 16800, status: "paid" },
+      { id: "LED-2026-007", date: Date.UTC(2026, 7, 3), desc: "Studio · 12 seats · Aug 2026", cents: 14400, status: "paid" },
+      { id: "LED-2026-006", date: Date.UTC(2026, 6, 3), desc: "Studio · 12 seats · Jul 2026", cents: 14400, status: "paid" },
+      { id: "LED-2026-005", date: Date.UTC(2026, 5, 3), desc: "Studio · 12 seats · Jun 2026", cents: 14400, status: "paid" }
+    ],
+    nextInvoiceNo: 13,
+    busy: false
+  };
+
+  // ---- Formatting ----
+  var money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  var moneyWhole = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  var dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  function fm(c) { return money.format(c / 100); }
+  function fmPer(c) { return c % 100 === 0 ? moneyWhole.format(c / 100) : fm(c); }
+  function fd(t) { return dateFmt.format(new Date(t)); }
+  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+  function prorate(centsPerMonth) { return Math.round(centsPerMonth * DAYS_LEFT / PERIOD_DAYS); }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var announcer = $("announcer");
+  function announce(text) { announcer.textContent = ""; setTimeout(function () { announcer.textContent = text; }, 50); }
+
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else if (k.indexOf("on") === 0) n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function numSpan(t) { return el("span", { class: "num", text: t }); }
+
+  function notice(kind, title, body, actions) {
+    var n = el("div", { class: "notice notice-" + kind }, [
+      el("p", { class: "title", text: title }),
+      body ? el("p", { text: body }) : null,
+      actions && actions.length ? el("div", { class: "actions" }, actions) : null
+    ]);
+    return n;
+  }
+  function setSlot(slot, node) { slot.textContent = ""; if (node) slot.appendChild(node); }
+
+  // ---- Simulated payment processor ----
+  function takeOutcome() {
+    var sel = $("demoOutcome");
+    var v = sel.value; sel.value = "ok";
+    return v;
+  }
+  function charge(onResult) {
+    var outcome = takeOutcome();
+    setTimeout(function () { onResult(outcome); }, 1100);
+  }
+  function setBusy(btn, busy, busyLabel) {
+    if (busy) {
+      btn.dataset.label = btn.textContent;
+      btn.textContent = busyLabel;
+      btn.setAttribute("aria-busy", "true");
+      btn.setAttribute("aria-disabled", "true");
+    } else {
+      btn.removeAttribute("aria-busy");
+      btn.removeAttribute("aria-disabled");
+      if (btn.dataset.label) btn.textContent = btn.dataset.label;
+    }
+  }
+  function isBusy(btn) { return btn.getAttribute("aria-busy") === "true"; }
+
+  function cardName() { return state.card.brand + " •••• " + state.card.last4; }
+  function failedInvoice() { return state.invoices.find(function (i) { return i.status === "failed"; }); }
+  function addInvoice(desc, cents) {
+    var id = "LED-2026-0" + String(state.nextInvoiceNo++).padStart(2, "0");
+    state.invoices.unshift({ id: id, date: TODAY, desc: desc, cents: cents, status: "paid", fresh: true });
+    return id;
+  }
+
+  // ---- Plan summary ----
+  function renderPlan() {
+    var p = PLANS[state.plan];
+    $("planName").textContent = p.name;
+    $("planPerSeat").textContent = fmPer(p.perSeat);
+    var total = $("factTotal"); total.textContent = fm(p.perSeat * state.seats);
+    total.appendChild(el("small", { text: plural(state.seats, "seat", "seats") }));
+    var renew = $("factRenew"); renew.textContent = fd(PERIOD_END);
+    var nextSeats = state.scheduledSeats != null ? state.scheduledSeats : state.seats;
+    var nextPlan = PLANS[state.scheduledPlan || state.plan];
+    renew.appendChild(el("small", { text: fm(nextPlan.perSeat * nextSeats) + " to " + cardName() }));
+    var lim = $("factLimit"); lim.textContent = p.maxSeats === Infinity ? "None" : String(p.maxSeats);
+    lim.appendChild(el("small", { text: "on " + p.name }));
+    $("seatCount").textContent = state.used + " of " + state.seats + " used";
+
+    var pc = $("pendingChange"); pc.textContent = "";
+    var parts = [];
+    if (state.scheduledSeats != null) parts.push("seats drop to " + state.scheduledSeats);
+    if (state.scheduledPlan) parts.push("plan switches to " + PLANS[state.scheduledPlan].name);
+    if (parts.length) {
+      pc.appendChild(document.createTextNode("Scheduled for " + fd(PERIOD_END) + ": " + parts.join(" and ") + ". "));
+      pc.appendChild(el("button", { type: "button", class: "btn btn-ghost btn-sm", text: "Cancel scheduled change", onclick: function () {
+        state.scheduledSeats = null; state.scheduledPlan = null;
+        renderPlan(); renderSeatPreview();
+        setSlot($("seatMsg"), notice("info", "Scheduled change cancelled.", "You'll keep " + plural(state.seats, "seat", "seats") + " on " + PLANS[state.plan].name + " at renewal."));
+        announce("Scheduled change cancelled.");
+        $("seatInput").focus();
+      }}));
+    }
+  }
+
+  // ---- Seat meter & form ----
+  function proposedSeats() {
+    var raw = $("seatInput").value.trim();
+    if (!/^\d+$/.test(raw)) return NaN;
+    return parseInt(raw, 10);
+  }
+  function seatValidation(n) {
+    var p = PLANS[state.plan];
+    if (isNaN(n)) return { msg: "Enter a whole number of seats." };
+    if (n < state.used) return { msg: state.used + " people are active members. Remove members before going below " + state.used + " seats.", link: "members" };
+    if (n > p.maxSeats) return { msg: p.name + " includes up to " + p.maxSeats + " seats. Agency has no seat limit.", link: "plan" };
+    return null;
+  }
+
+  function renderMeter(n) {
+    var meter = $("meter");
+    var cols = Math.max(state.seats, isNaN(n) ? state.seats : Math.min(n, 60));
+    meter.style.setProperty("--total", cols);
+    meter.textContent = "";
+    for (var i = 0; i < cols; i++) {
+      var s = document.createElement("span");
+      if (i < state.used) s.className = "used";
+      else if (i >= state.seats) s.className = "added";
+      else if (!isNaN(n) && i >= n) s.className = "removing";
+      meter.appendChild(s);
+    }
+    var lg = $("meterLegend"); lg.textContent = "";
+    function item(color, text, pattern) {
+      var i = el("i", {}); i.style.background = pattern || color;
+      lg.appendChild(el("li", {}, [i, text]));
+    }
+    item("var(--ink)", state.used + " in use");
+    var free = state.seats - state.used;
+    item("#e7e2d5", free + " available");
+    if (!isNaN(n) && n > state.seats) item("var(--accent)", (n - state.seats) + " to add");
+    if (!isNaN(n) && n < state.seats && n >= state.used) item("", (state.seats - n) + " to remove", "repeating-linear-gradient(135deg,#e7e2d5 0 3px,#cfc7b3 3px 6px)");
+  }
+
+  function renderSeatPreview(showErrors) {
+    var n = proposedSeats();
+    var err = seatValidation(n);
+    var errBox = $("seatError"); var stepper = $("stepper"); var input = $("seatInput");
+    var summary = $("seatSummary"); summary.textContent = "";
+    var p = PLANS[state.plan];
+    renderMeter(err ? NaN : n);
+
+    if (err && (showErrors || !isNaN(n))) {
+      errBox.textContent = err.msg;
+      if (err.link === "members") errBox.appendChild(el("a", { href: "#members", text: " Manage members", style: "margin-left:4px" }));
+      if (err.link === "plan") errBox.appendChild(el("button", { type: "button", class: "btn btn-ghost btn-sm", text: "Compare plans", onclick: openPlans, style: "min-height:24px;padding:0 4px" }));
+      stepper.classList.add("invalid"); input.setAttribute("aria-invalid", "true");
+      summary.appendChild(el("p", { text: "Nothing changes until the number is valid." }));
+      return;
+    }
+    errBox.textContent = ""; stepper.classList.remove("invalid"); input.removeAttribute("aria-invalid");
+
+    var target = state.scheduledSeats != null ? state.scheduledSeats : state.seats;
+    if (n === state.seats && state.scheduledSeats == null) {
+      summary.appendChild(el("p", { text: "You have " + plural(state.seats, "seat", "seats") + ". Change the number to see the cost before you confirm." }));
+    } else if (n > state.seats) {
+      var k = n - state.seats;
+      var today = prorate(k * p.perSeat);
+      summary.appendChild(el("p", {}, [
+        el("strong", { text: "Add " + plural(k, "seat", "seats") + ". " }),
+        "Charged ", el("strong", { class: "num", text: fm(today) }), " today (prorated for " + DAYS_LEFT + " of " + PERIOD_DAYS + " days), then ",
+        el("strong", { class: "num", text: fm(n * p.perSeat) }), "/month from " + fd(PERIOD_END) + "."
+      ]));
+    } else if (n === state.seats) {
+      summary.appendChild(el("p", { text: "Keeps " + plural(n, "seat", "seats") + " and cancels the scheduled drop to " + target + "." }));
+    } else {
+      var r = state.seats - n;
+      summary.appendChild(el("p", {}, [
+        el("strong", { text: "Remove " + plural(r, "seat", "seats") + " on " + fd(PERIOD_END) + ". " }),
+        "No refund for this period; the seats stay usable until then. New total ",
+        el("strong", { class: "num", text: fm(n * p.perSeat) }), "/month."
+      ]));
+    }
+  }
+
+  function stepSeats(d) {
+    var n = proposedSeats();
+    if (isNaN(n)) n = state.seats;
+    n = Math.max(1, n + d);
+    $("seatInput").value = n;
+    renderSeatPreview(true);
+  }
+
+  function submitSeats(e) {
+    e.preventDefault();
+    var btn = $("seatSubmit");
+    if (isBusy(btn)) return;
+    var n = proposedSeats();
+    var err = seatValidation(n);
+    if (err) { renderSeatPreview(true); $("seatInput").focus(); return; }
+    var slot = $("seatMsg");
+    var p = PLANS[state.plan];
+
+    if (n === state.seats) {
+      if (state.scheduledSeats != null) {
+        state.scheduledSeats = null; renderPlan(); renderSeatPreview();
+        setSlot(slot, notice("ok", "Scheduled seat removal cancelled.", "You'll keep " + plural(n, "seat", "seats") + " at renewal."));
+        announce("Scheduled seat removal cancelled.");
+      } else {
+        setSlot(slot, notice("info", "No change to make.", "You already have " + plural(n, "seat", "seats") + ". Use + or − to choose a new total."));
+        announce("No change to make.");
+      }
+      return;
+    }
+
+    if (n < state.seats) {
+      state.scheduledSeats = n;
+      renderPlan(); renderSeatPreview();
+      setSlot(slot, notice("ok", "Seat removal scheduled for " + fd(PERIOD_END) + ".",
+        "You keep " + state.seats + " seats until then; from renewal you'll pay " + fm(n * PLANS[state.scheduledPlan || state.plan].perSeat) + "/month. You can cancel this any time before " + fd(PERIOD_END) + "."));
+      announce("Seat removal scheduled.");
+      return;
+    }
+
+    var k = n - state.seats;
+    var amount = prorate(k * p.perSeat);
+    setBusy(btn, true, "Adding seats…");
+    setSlot(slot, null);
+    announce("Adding " + plural(k, "seat", "seats") + ". Charging " + fm(amount) + ".");
+
+    charge(function (outcome) {
+      if (outcome === "ok") {
+        applySeats(n, k, amount, slot);
+        setBusy(btn, false);
+      } else if (outcome === "declined") {
+        setBusy(btn, false);
+        setSlot(slot, notice("danger", cardName() + " was declined. No seats were added.",
+          "You weren't charged and still have " + plural(state.seats, "seat", "seats") + ". Your selection of " + n + " is kept below.",
+          [el("button", { type: "button", class: "btn btn-sm btn-primary", text: "Try again", onclick: function () { $("seatSubmit").click(); } }),
+           el("button", { type: "button", class: "btn btn-sm", text: "Replace card", onclick: function () { openCardForm(); } })]));
+        announce("Card declined. No seats were added.");
+      } else {
+        btn.textContent = "Checking…";
+        setSlot(slot, notice("warn", "Waiting to confirm the charge.",
+          "We didn't get a response from the payment processor, so we don't know yet whether " + fm(amount) + " was charged. Please don't retry; we're checking the charge status now."));
+        announce("Charge outcome unknown. Checking status.");
+        setTimeout(function () {
+          // Reconciliation: processor confirms the original charge succeeded (idempotent request, no duplicate).
+          applySeats(n, k, amount, slot, true);
+          setBusy(btn, false);
+        }, 2600);
+      }
+    });
+  }
+
+  function applySeats(n, k, amount, slot, reconciled) {
+    state.seats = n;
+    if (state.scheduledSeats != null && state.scheduledSeats >= n) state.scheduledSeats = null;
+    var invId = addInvoice(plural(k, "seat", "seats") + " added, prorated " + DAYS_LEFT + " of " + PERIOD_DAYS + " days", amount);
+    renderPlan(); renderSeatPreview(); renderInvoices();
+    var title = reconciled ? "Confirmed: the charge went through once. You now have " + n + " seats." : "Added " + plural(k, "seat", "seats") + ". You now have " + n + " seats.";
+    setSlot(slot, notice("ok", title, fm(amount) + " charged to " + cardName() + " (invoice " + invId + "). Invite people from Members.",
+      [el("a", { class: "btn btn-sm", href: "#members", text: "Invite members" })]));
+    announce(title);
+  }
+
+  // ---- Past-due banner and retry ----
+  function renderPastDue(msgNode) {
+    var box = $("pastDue"); box.textContent = "";
+    var inv = failedInvoice();
+    if (msgNode) { box.appendChild(msgNode); return; }
+    if (!inv) return;
+    box.appendChild(el("div", { class: "notice notice-danger" }, [
+      el("p", { class: "title", id: "pastDueTitle", text: "Your " + fd(inv.date) + " payment of " + fm(inv.cents) + " failed" }),
+      el("p", { text: inv.reason + " on " + cardName() + ". Your workspace stays fully active until " + fd(GRACE_END) + ". Retry with this card or replace it." }),
+      el("div", { class: "actions" }, [
+        el("button", { type: "button", class: "btn btn-sm btn-danger", id: "bannerRetry", text: "Retry " + fm(inv.cents), onclick: function (e) { retryPayment(e.currentTarget); } }),
+        el("button", { type: "button", class: "btn btn-sm", text: "Replace card", onclick: function () { openCardForm(); } })
+      ])
+    ]));
+  }
+
+  function retryPayment(trigger) {
+    var inv = failedInvoice();
+    if (!inv || state.busy) return;
+    state.busy = true;
+    inv.status = "checking";
+    var bannerBtn = $("bannerRetry");
+    if (bannerBtn) setBusy(bannerBtn, true, "Retrying…");
+    renderInvoices();
+    announce("Retrying payment of " + fm(inv.cents) + ".");
+
+    charge(function (outcome) {
+      if (outcome === "ok") {
+        settle(inv, false);
+      } else if (outcome === "declined") {
+        state.busy = false;
+        inv.status = "failed";
+        inv.reason = "Declined again by card issuer (insufficient funds)";
+        renderInvoices();
+        renderPastDue();
+        var b = $("bannerRetry");
+        var box = $("pastDue").firstChild;
+        box.querySelector(".title").textContent = "Retry declined: " + fm(inv.cents) + " is still unpaid";
+        box.querySelectorAll("p")[1].textContent = "Your bank declined " + cardName() + " again. Nothing was charged. Your workspace stays active until " + fd(GRACE_END) + ". Try a different card, or retry once funds are available.";
+        announce("Payment declined again. Nothing was charged.");
+        focusAfterRetry(trigger, b);
+      } else {
+        renderPastDue(notice("warn", "Checking your " + fd(inv.date) + " payment",
+          "The bank didn't respond in time, so we can't tell yet whether " + fm(inv.cents) + " was taken. Don't retry; a second attempt could charge you twice. We'll update this as soon as we know."));
+        announce("Payment outcome unknown. Checking status.");
+        setTimeout(function () { settle(inv, true); }, 2800);
+      }
+    });
+  }
+
+  function focusAfterRetry(trigger, fallback) {
+    // Keep focus where the user was if the trigger still exists; otherwise move to a logical successor.
+    if (trigger && document.body.contains(trigger)) trigger.focus();
+    else if (fallback) fallback.focus();
+  }
+
+  function settle(inv, reconciled) {
+    state.busy = false;
+    inv.status = "paid";
+    inv.paidOn = TODAY;
+    var hadFocusInRow = document.activeElement && document.activeElement.closest && document.activeElement.closest("#invBody, #pastDue");
+    renderInvoices();
+    var title = reconciled ? "Confirmed: your " + fd(inv.date) + " payment went through" : "Payment received";
+    renderPastDue(notice("ok", title,
+      fm(inv.cents) + " charged to " + cardName() + " for invoice " + inv.id + ". Your account is up to date and the receipt is in Invoices.",
+      [el("button", { type: "button", class: "btn btn-sm", text: "Download receipt", onclick: function () { download(inv); } })]));
+    announce(title + ". Account up to date.");
+    if (hadFocusInRow) {
+      var dl = document.querySelector('[data-dl="' + inv.id + '"]');
+      if (dl) dl.focus();
+    }
+  }
+
+  // ---- Invoices ----
+  function renderInvoices() {
+    var body = $("invBody"); body.textContent = "";
+    state.invoices.forEach(function (inv) {
+      var statusEl;
+      if (inv.status === "paid") statusEl = el("span", { class: "status status-paid", text: "Paid" });
+      else if (inv.status === "failed") statusEl = el("span", { class: "status status-failed", text: "Failed" });
+      else statusEl = el("span", { class: "status status-checking", text: "Processing" });
+
+      var actions = el("div", { class: "row-actions" });
+      if (inv.status === "failed") {
+        actions.appendChild(el("button", { type: "button", class: "btn btn-sm btn-danger", "aria-label": "Retry payment for invoice " + inv.id, text: "Retry", onclick: function (e) { retryPayment(e.currentTarget); } }));
+      }
+      actions.appendChild(el("button", { type: "button", class: "btn btn-sm btn-ghost", "data-dl": inv.id, "aria-label": "Download invoice " + inv.id, text: "Download", onclick: function () { download(inv); } }));
+
+      var tr = el("tr", { class: inv.status === "failed" ? "row-failed" : "" }, [
+        el("td", {}, [el("span", { class: "inv-date", text: fd(inv.date) }), el("span", { class: "inv-no", text: inv.id })]),
+        el("td", { class: "col-desc" }, [inv.desc, inv.status === "failed" ? el("span", { style: "display:block;color:var(--danger);font-size:13px", text: inv.reason }) : null]),
+        el("td", { class: "amount num", text: fm(inv.cents) }),
+        el("td", {}, [statusEl]),
+        el("td", { class: "action" }, [actions])
+      ]);
+      body.appendChild(tr);
+    });
+    $("invCount").textContent = state.invoices.length + " invoices · since Jun 2026";
+  }
+
+  function download(inv) {
+    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var html = "<!DOCTYPE html><html lang='en'><meta charset='utf-8'><title>Invoice " + esc(inv.id) + "</title>" +
+      "<body style='font:15px/1.5 system-ui,sans-serif;max-width:560px;margin:40px auto;color:#1b1e1c'>" +
+      "<h1 style='font-size:22px'>Ledgerly invoice " + esc(inv.id) + "</h1>" +
+      "<p>Billed to: Northwind Creative<br>accounts@northwind.studio</p>" +
+      "<table style='width:100%;border-collapse:collapse'><tr><td style='padding:8px 0;border-bottom:1px solid #ccc'>" + esc(inv.desc) + "</td>" +
+      "<td style='text-align:right;padding:8px 0;border-bottom:1px solid #ccc'>" + esc(fm(inv.cents)) + "</td></tr>" +
+      "<tr><td style='padding:8px 0'><strong>Total (USD, excl. tax)</strong></td><td style='text-align:right'><strong>" + esc(fm(inv.cents)) + "</strong></td></tr></table>" +
+      "<p>Issued " + esc(fd(inv.date)) + ". Status: " + esc(inv.status === "paid" ? "Paid" : "Unpaid") + ".</p>" +
+      "<p style='color:#777;font-size:13px'>Sample document generated by the Ledgerly billing demo.</p></body></html>";
+    var url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+    var a = el("a", { href: url, download: "Ledgerly-" + inv.id + ".html" });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    announce("Downloading invoice " + inv.id + ".");
+  }
+
+  // ---- Card form ----
+  var cardForm = $("cardForm");
+  var fields = {
+    ccName: { label: "Name on card" },
+    ccNumber: { label: "Card number" },
+    ccExp: { label: "Expiry" },
+    ccCvc: { label: "Security code" },
+    ccZip: { label: "Billing postcode" }
+  };
+  function openCardForm() {
+    cardForm.hidden = false;
+    $("replaceCard").setAttribute("aria-expanded", "true");
+    $("ccName").focus();
+    $("payment").scrollIntoView({ block: "nearest" });
+  }
+  function closeCardForm(returnFocus) {
+    cardForm.hidden = true;
+    $("replaceCard").setAttribute("aria-expanded", "false");
+    if (returnFocus) $("replaceCard").focus();
+  }
+  function luhn(d) {
+    var sum = 0, alt = false;
+    for (var i = d.length - 1; i >= 0; i--) {
+      var x = +d[i];
+      if (alt) { x *= 2; if (x > 9) x -= 9; }
+      sum += x; alt = !alt;
+    }
+    return sum % 10 === 0;
+  }
+  function brandOf(d) {
+    if (/^4/.test(d)) return "Visa";
+    if (/^(5[1-5]|2[2-7])/.test(d)) return "Mastercard";
+    if (/^3[47]/.test(d)) return "Amex";
+    return "Card";
+  }
+  function parseExp(v) {
+    var m = v.replace(/\s/g, "").match(/^(\d{1,2})\s*[\/\-]?\s*(\d{2}|\d{4})$/);
+    if (!m) return null;
+    var mm = +m[1], yy = +m[2];
+    if (yy > 99) yy -= 2000;
+    if (mm < 1 || mm > 12) return null;
+    return { mm: mm, yy: yy };
+  }
+  function validateCard() {
+    var errs = {};
+    var name = $("ccName").value.trim();
+    var digits = $("ccNumber").value.replace(/[\s-]/g, "");
+    var exp = $("ccExp").value.trim();
+    var cvc = $("ccCvc").value.trim();
+    var zip = $("ccZip").value.trim();
+    if (!name) errs.ccName = "Enter the name as it appears on the card.";
+    if (!digits) errs.ccNumber = "Enter the card number.";
+    else if (!/^\d{13,19}$/.test(digits)) errs.ccNumber = "Card number should be 13 to 19 digits.";
+    else if (!luhn(digits)) errs.ccNumber = "That card number doesn't look right. Check for a mistyped digit.";
+    var pe = parseExp(exp);
+    if (!exp) errs.ccExp = "Enter the expiry date.";
+    else if (!pe) errs.ccExp = "Use MM/YY, for example 08/29.";
+    else if (pe.yy < 26 || (pe.yy === 26 && pe.mm < 12)) errs.ccExp = "This card has expired.";
+    var cvcLen = brandOf(digits) === "Amex" ? 4 : 3;
+    if (!cvc) errs.ccCvc = "Enter the security code.";
+    else if (!/^\d+$/.test(cvc) || cvc.length !== cvcLen) errs.ccCvc = "Security code is " + cvcLen + " digits for this card.";
+    if (!zip) errs.ccZip = "Enter the billing postcode.";
+    return { errs: errs, digits: digits, exp: pe };
+  }
+  function showCardErrors(errs) {
+    var sum = $("cardErrorSummary"); sum.textContent = ""; sum.className = "";
+    Object.keys(fields).forEach(function (k) {
+      var input = $(k), box = $(k + "Err");
+      if (errs[k]) { box.textContent = errs[k]; input.setAttribute("aria-invalid", "true"); }
+      else { box.textContent = ""; input.removeAttribute("aria-invalid"); }
+    });
+    var keys = Object.keys(errs);
+    if (keys.length > 1) {
+      sum.className = "error-summary";
+      var ul = el("ul");
+      keys.forEach(function (k) {
+        ul.appendChild(el("li", {}, [el("a", { href: "#" + k, text: errs[k], onclick: function (e) { e.preventDefault(); $(k).focus(); } })]));
+      });
+      sum.appendChild(el("h3", { text: "Fix " + keys.length + " things to save this card" }));
+      sum.appendChild(ul);
+      sum.setAttribute("role", "group"); sum.setAttribute("aria-label", "Errors");
+      sum.focus();
+    } else if (keys.length === 1) {
+      $(keys[0]).focus();
+    }
+  }
+  // Clear an error once the field is corrected (no premature validation on untouched fields).
+  Object.keys(fields).forEach(function (k) {
+    $(k).addEventListener("input", function () {
+      if ($(k).getAttribute("aria-invalid") !== "true") return;
+      var r = validateCard();
+      if (!r.errs[k]) { $(k + "Err").textContent = ""; $(k).removeAttribute("aria-invalid"); }
+    });
+  });
+  $("ccExp").addEventListener("input", function (e) {
+    if (e.inputType && e.inputType.indexOf("delete") === 0) return;
+    var v = this.value;
+    if (/^\d{2}$/.test(v)) this.value = v + "/";
+  });
+
+  cardForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = $("cardSave");
+    if (isBusy(btn)) return;
+    var r = validateCard();
+    showCardErrors(r.errs);
+    if (Object.keys(r.errs).length) { announce("Card not saved. Fix the highlighted fields."); return; }
+    setBusy(btn, true, "Saving card…");
+    setSlot($("cardMsg"), null);
+    setTimeout(function () {
+      setBusy(btn, false);
+      if (r.digits === "4000000000000002") {
+        var sum = $("cardErrorSummary"); sum.textContent = ""; sum.className = "error-summary";
+        sum.removeAttribute("role"); sum.removeAttribute("aria-label");
+        sum.appendChild(el("h3", { text: "The bank declined this card" }));
+        sum.appendChild(el("p", { style: "margin:0", text: "Nothing was saved, and " + cardName() + " is still your payment method. Check the details with your bank or use a different card." }));
+        $("ccNumber").setAttribute("aria-invalid", "true");
+        $("ccNumberErr").textContent = "Declined by the issuing bank.";
+        sum.focus();
+        announce("The bank declined this card. Nothing was saved.");
+        return;
+      }
+      var brand = brandOf(r.digits);
+      state.card = { brand: brand, last4: r.digits.slice(-4), exp: String(r.exp.mm).padStart(2, "0") + "/" + String(r.exp.yy).padStart(2, "0") };
+      renderCard(); renderPlan();
+      cardForm.reset(); showCardErrors({});
+      closeCardForm(false);
+      var inv = failedInvoice();
+      var actions = [];
+      if (inv) actions.push(el("button", { type: "button", class: "btn btn-sm btn-primary", text: "Retry " + fm(inv.cents) + " with this card", onclick: function (ev) { retryPayment(ev.currentTarget); } }));
+      setSlot($("cardMsg"), notice("ok", "Card saved. " + cardName() + " will be used for future payments.",
+        inv ? "Your " + fd(inv.date) + " payment is still unpaid. It won't be retried automatically until you choose to." : "Next charge: " + fd(PERIOD_END) + ".", actions));
+      if (inv && failedInvoice()) renderPastDue();
+      announce("Card saved.");
+      $("replaceCard").focus();
+    }, 1000);
+  });
+  $("cardCancel").addEventListener("click", function () { closeCardForm(true); });
+  cardForm.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCardForm(true); });
+  $("replaceCard").addEventListener("click", function () {
+    if (cardForm.hidden) openCardForm(); else closeCardForm(false);
+  });
+
+  function renderCard() {
+    var chip = $("cardChip");
+    var c = state.card;
+    chip.className = "card-chip" + (c.brand === "Mastercard" ? " mc" : c.brand === "Amex" ? " amex" : c.brand === "Card" ? " generic" : "");
+    chip.textContent = c.brand === "Visa" ? "VISA" : c.brand === "Mastercard" ? "MC" : c.brand === "Amex" ? "AMEX" : "CARD";
+    var lbl = $("cardLabel"); lbl.textContent = (c.brand === "Card" ? "Card" : c.brand) + " ending in "; lbl.appendChild(numSpan(c.last4));
+    var ex = $("cardExp"); ex.textContent = "Expires "; ex.appendChild(numSpan(c.exp));
+  }
+
+  // ---- Plan dialog ----
+  var dlg = $("planDialog");
+  var lastTrigger = null;
+  var selectedPlan = state.plan;
+
+  function openPlans(e) {
+    lastTrigger = (e && e.currentTarget) || document.activeElement;
+    selectedPlan = state.scheduledPlan || state.plan;
+    renderPlanOptions();
+    setSlot($("planMsg"), null);
+    dlg.showModal();
+    var checked = dlg.querySelector('input[name="plan"]:checked');
+    (checked || $("planClose")).focus();
+  }
+  function closePlans() {
+    if (isBusy($("planConfirm"))) return;
+    dlg.close();
+  }
+  dlg.addEventListener("close", function () {
+    var t = lastTrigger && document.body.contains(lastTrigger) ? lastTrigger : $("openPlans");
+    t.focus();
+  });
+  dlg.addEventListener("cancel", function (e) { if (isBusy($("planConfirm"))) e.preventDefault(); });
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) closePlans(); });
+
+  function renderPlanOptions() {
+    $("dlgSeats").textContent = state.seats;
+    var fs = $("planOptions");
+    Array.prototype.slice.call(fs.querySelectorAll(".plan-opt")).forEach(function (n) { n.remove(); });
+    ["starter", "studio", "agency"].forEach(function (id) {
+      var p = PLANS[id];
+      var tooSmall = state.used > p.maxSeats;
+      var input = el("input", { type: "radio", name: "plan", value: id, id: "plan-" + id, "aria-describedby": "plan-" + id + "-d" });
+      if (id === selectedPlan) input.checked = true;
+      if (tooSmall) input.disabled = true;
+      input.addEventListener("change", function () { selectedPlan = id; renderProration(); });
+      var seatsForTotal = Math.min(state.seats, p.maxSeats);
+      var label = el("label", { class: "plan-opt", for: "plan-" + id }, [
+        input, el("span", { class: "radio", "aria-hidden": "true" }),
+        el("h3", { text: p.name }),
+        id === state.plan ? el("span", { class: "tag", text: "Current plan" }) : (id === state.scheduledPlan ? el("span", { class: "tag", text: "Starts " + fd(PERIOD_END) }) : null),
+        el("p", { class: "per" }, [numSpan(fmPer(p.perSeat)), " per seat / month"]),
+        el("p", { class: "total", id: "plan-" + id + "-d" }, [tooSmall
+          ? "Fits up to " + p.maxSeats + " seats. You have " + state.used + " active members."
+          : fm(p.perSeat * seatsForTotal) + "/month for your " + seatsForTotal + " seats · " + p.blurb]),
+        el("ul", {}, p.features.map(function (f) { return el("li", { text: f }); }))
+      ]);
+      fs.appendChild(label);
+    });
+    var cols = dlg.querySelectorAll("col[data-plan]");
+    Array.prototype.forEach.call(cols, function (c) { c.className = c.dataset.plan === selectedPlan ? "sel" : ""; });
+    renderProration();
+  }
+
+  function renderProration() {
+    var box = $("proration"); box.textContent = "";
+    var btn = $("planConfirm");
+    var cur = PLANS[state.plan], next = PLANS[selectedPlan];
+    Array.prototype.forEach.call(dlg.querySelectorAll("col[data-plan]"), function (c) { c.className = c.dataset.plan === selectedPlan ? "sel" : ""; });
+    btn.classList.remove("btn-danger");
+    if (selectedPlan === state.plan && !state.scheduledPlan) {
+      box.appendChild(notice("info", "You're on " + cur.name + ".", "Pick another plan to see exactly what you'd pay and when it takes effect."));
+      btn.textContent = "Stay on " + cur.name;
+      btn.dataset.mode = "none";
+      return;
+    }
+    if (selectedPlan === state.plan && state.scheduledPlan) {
+      box.appendChild(notice("info", "Keep " + cur.name + ".", "This cancels the switch to " + PLANS[state.scheduledPlan].name + " scheduled for " + fd(PERIOD_END) + "."));
+      btn.textContent = "Keep " + cur.name; btn.dataset.mode = "unschedule"; return;
+    }
+    if (next.perSeat > cur.perSeat) {
+      var diff = prorate((next.perSeat - cur.perSeat) * state.seats);
+      box.appendChild(notice("warn", "Upgrade takes effect now. You'll be charged " + fm(diff) + " today.",
+        "That's the price difference for " + state.seats + " seats for the " + DAYS_LEFT + " days left in this period (" + fd(TODAY) + " – " + fd(PERIOD_END - DAY) + "). From " + fd(PERIOD_END) + " you'll pay " + fm(next.perSeat * state.seats) + "/month, charged to " + cardName() + "."));
+      btn.textContent = "Upgrade and pay " + fm(diff);
+      btn.dataset.mode = "upgrade"; btn.dataset.amount = diff;
+    } else {
+      box.appendChild(notice("info", "Switches to " + next.name + " on " + fd(PERIOD_END) + ". No charge today.",
+        "You keep " + cur.name + " features until then; no refund for the current period. From renewal you'll pay " + fm(next.perSeat * Math.min(state.scheduledSeats || state.seats, next.maxSeats)) + "/month."));
+      btn.textContent = "Schedule switch to " + next.name;
+      btn.dataset.mode = "downgrade";
+    }
+  }
+
+  $("planConfirm").addEventListener("click", function () {
+    var btn = this;
+    if (isBusy(btn)) return;
+    var mode = btn.dataset.mode;
+    if (mode === "none") { closePlans(); return; }
+    if (mode === "unschedule") {
+      state.scheduledPlan = null; renderPlan(); dlg.close();
+      setSlot($("seatMsg"), notice("ok", "You'll stay on " + PLANS[state.plan].name + ".", "The scheduled plan switch was cancelled."));
+      announce("Scheduled plan switch cancelled."); return;
+    }
+    if (mode === "downgrade") {
+      state.scheduledPlan = selectedPlan; renderPlan(); dlg.close();
+      setSlot($("seatMsg"), notice("ok", "Switch to " + PLANS[selectedPlan].name + " scheduled for " + fd(PERIOD_END) + ".", "Nothing changes until then. You can cancel it from this page."));
+      announce("Plan switch scheduled."); return;
+    }
+    var amount = +btn.dataset.amount;
+    var target = selectedPlan;
+    setBusy(btn, true, "Upgrading…");
+    setSlot($("planMsg"), null);
+    announce("Upgrading to " + PLANS[target].name + ".");
+    charge(function (outcome) {
+      if (outcome === "declined") {
+        setBusy(btn, false);
+        setSlot($("planMsg"), notice("danger", cardName() + " was declined. You're still on " + PLANS[state.plan].name + ".",
+          "Nothing was charged. Replace your card, then try the upgrade again.",
+          [el("button", { type: "button", class: "btn btn-sm", text: "Replace card", onclick: function () { lastTrigger = $("replaceCard"); dlg.close(); openCardForm(); } })]));
+        $("planMsg").scrollIntoView({ block: "nearest" });
+        announce("Card declined. Plan not changed.");
+        return;
+      }
+      var finish = function (reconciled) {
+        var from = PLANS[state.plan].name;
+        state.plan = target; state.scheduledPlan = null;
+        var invId = addInvoice("Upgrade " + from + " → " + PLANS[target].name + ", prorated " + DAYS_LEFT + " of " + PERIOD_DAYS + " days", amount);
+        setBusy(btn, false);
+        dlg.close();
+        renderPlan(); renderSeatPreview(); renderInvoices();
+        var title = (reconciled ? "Confirmed: " : "") + "You're now on " + PLANS[target].name + ".";
+        setSlot($("seatMsg"), notice("ok", title, fm(amount) + " charged to " + cardName() + " (invoice " + invId + "). From " + fd(PERIOD_END) + ": " + fm(PLANS[target].perSeat * state.seats) + "/month."));
+        announce(title);
+      };
+      if (outcome === "ok") finish(false);
+      else {
+        btn.textContent = "Checking…";
+        setSlot($("planMsg"), notice("warn", "Waiting to confirm the charge.", "The payment processor didn't respond, so the upgrade isn't confirmed yet. Keep this open; please don't retry."));
+        announce("Upgrade outcome unknown. Checking.");
+        setTimeout(function () { finish(true); }, 2600);
+      }
+    });
+  });
+  $("planCancel").addEventListener("click", closePlans);
+  $("planClose").addEventListener("click", closePlans);
+  $("openPlans").addEventListener("click", openPlans);
+
+  // ---- Wiring ----
+  $("seatMinus").addEventListener("click", function () { stepSeats(-1); });
+  $("seatPlus").addEventListener("click", function () { stepSeats(1); });
+  $("seatInput").addEventListener("input", function () { renderSeatPreview(false); });
+  $("seatInput").addEventListener("blur", function () { renderSeatPreview(true); });
+  $("seatForm").addEventListener("submit", submitSeats);
+
+  // Usage bars
+  Array.prototype.forEach.call(document.querySelectorAll(".bars"), function (b) {
+    var vals = b.dataset.series.split(",").map(Number);
+    var max = Math.max.apply(null, vals) || 1;
+    vals.forEach(function (v) {
+      var s = document.createElement("span");
+      s.style.height = Math.max(4, Math.round(v / max * 100)) + "%";
+      if (v === 0) { s.className = "zero"; s.style.height = "2px"; }
+      b.appendChild(s);
+    });
+  });
+
+  renderPlan();
+  renderSeatPreview();
+  renderInvoices();
+  renderPastDue();
+  renderCard();
+})();
+</script>
+</body>
+</html>

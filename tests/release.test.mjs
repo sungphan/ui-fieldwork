@@ -12,6 +12,9 @@ test('mismatched tags and old or duplicate releases cannot replace latest', () =
     assert.throws(() => releaseChannel({ ...release, ...input }));
   }
 });
+test('build metadata on a stable main version still blocks an older release', () => {
+  assert.throws(() => releaseChannel({ ...release, mainVersion: '0.1.5+ci.1' }), /newer version/);
+});
 test('prereleases go only to next and need a prerelease version', () => {
   assert.equal(releaseChannel({ ...release, version: '0.1.5-beta.1', tag: 'v0.1.5-beta.1', prerelease: true }), 'next');
   assert.throws(() => releaseChannel({ ...release, prerelease: true }));

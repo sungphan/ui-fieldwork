@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .agents/skills/ui-fieldwork/scripts/codex-stop.mjs",
+            "command": "node .agents/skills/ui-fieldwork/scripts/stop-hook.mjs",
             "timeout": 5
           }
         ]

@@ -18,7 +18,7 @@ export function releaseChannel({ version, tag, prerelease, latest, next, mainVer
   if (!stable.test(version) || !stable.test(latest)) throw new Error('Stable release and npm latest must have stable versions.');
   if (compareVersions(version, latest) <= 0) throw new Error(`Release ${version} must be newer than npm latest ${latest}.`);
   // Registry publication can be delayed; main also prevents an old queued release winning that race.
-  if (stable.test(mainVersion) && compareVersions(version, mainVersion) < 0) throw new Error(`Main already contains newer version ${mainVersion}.`);
+  if (!mainVersion.split('+')[0].includes('-') && compareVersions(version, mainVersion) < 0) throw new Error(`Main already contains newer version ${mainVersion}.`);
   return 'latest';
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

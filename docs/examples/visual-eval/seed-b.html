@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thornbury Seed Library — borrow, return and swap seeds</title>
+<meta name="description" content="Free seed lending at Thornbury Library. Borrow up to 5 packets a month with your library card, return seeds you save, and come to the monthly seed swap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF0E6;      /* page */
+  --card:#FBFCF7;       /* raised surfaces */
+  --ink:#1F3B2D;        /* text, rules, primary buttons */
+  --leaf:#3E6B3A;       /* links, in-stock */
+  --stamp:#A8322D;      /* out of stock, errors, date stamps */
+  --mustard:#E2B43B;    /* swap highlight, low stock */
+  --muted:#4C5E52;
+  --rule:#C9CFBE;
+  --serif:"Young Serif",Georgia,serif;
+  --sans:"Atkinson Hyperlegible",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --wrap:1120px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.6 var(--sans)}
+a{color:var(--leaf);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:2px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(2.3rem,5.2vw,3.9rem);letter-spacing:-.01em}
+h2{font-size:clamp(1.75rem,3.4vw,2.5rem)}
+h3{font-size:1.3rem}
+p{margin:0 0 1em}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--ink);color:var(--card);padding:8px 14px;z-index:10}
+.skip:focus{left:8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header */
+.site-head{border-bottom:2px solid var(--ink)}
+.site-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 28px;padding-top:16px;padding-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:var(--serif);font-size:1.25rem;line-height:1.1}
+.brand small{display:block;font-family:var(--sans);font-size:.8rem;color:var(--muted)}
+.site-nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 22px}
+.site-nav a{color:var(--ink);text-decoration:none;padding:6px 0;display:inline-block;border-bottom:2px solid transparent}
+.site-nav a:hover{border-bottom-color:var(--ink)}
+
+/* Hero */
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center;padding-top:64px;padding-bottom:72px}
+.lede{font-size:1.2rem;max-width:34em}
+.facts{list-style:none;padding:0;margin:28px 0 32px;display:grid;gap:10px}
+.facts li{display:flex;gap:12px;align-items:baseline}
+.facts b{font-family:var(--mono);font-weight:500;font-size:.95rem;min-width:5.6em;display:inline-block}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border:2px solid var(--ink);border-radius:4px;font:700 1rem var(--sans);text-decoration:none;cursor:pointer}
+.btn-primary{background:var(--ink);color:var(--card)}
+.btn-primary:hover{background:#2C5240}
+.btn-ghost{background:transparent;color:var(--ink)}
+.btn-ghost:hover{background:var(--card)}
+
+/* Borrower's card (signature element) */
+.bcard{position:relative;background:var(--card);border:2px solid var(--ink);padding:22px 22px 18px;transform:rotate(-1.5deg);box-shadow:8px 8px 0 var(--ink);max-width:420px;justify-self:center;width:100%}
+.bcard-top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:4px}
+.bcard-top span:first-child{font-family:var(--serif);font-size:1.15rem}
+.bcard-top span:last-child{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.bcard table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.88rem}
+.bcard th{text-align:left;font-weight:500;color:var(--muted);font-size:.75rem;padding:6px 0;border-bottom:1px solid var(--rule)}
+.bcard td{padding:9px 0;border-bottom:1px solid var(--rule);height:2.3em}
+.bcard td:last-child{text-align:right;color:var(--stamp);width:6em}
+.bcard .slot{color:var(--rule)}
+.bcard-foot{font-family:var(--mono);font-size:.78rem;color:var(--muted);margin-top:10px}
+.stampmark{position:absolute;right:-14px;bottom:62px;transform:rotate(-12deg);border:3px solid var(--stamp);color:var(--stamp);font-family:var(--mono);font-weight:500;font-size:.8rem;line-height:1.25;padding:6px 10px;text-align:center;background:rgba(251,252,247,.85);border-radius:3px}
+
+/* Three jobs */
+.jobs{background:var(--card);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.jobs .wrap{padding-top:64px;padding-bottom:64px}
+.job{display:grid;grid-template-columns:260px 1fr;gap:40px;padding:36px 0;border-top:1px solid var(--rule)}
+.job:first-of-type{border-top:0;padding-top:12px}
+.job-head p{color:var(--muted);margin:0}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.steps li{counter-increment:s;position:relative;padding-top:40px}
+.steps li::before{content:counter(s);position:absolute;top:0;left:0;width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:.9rem}
+.steps strong{display:block;margin-bottom:4px}
+.steps p{margin:0}
+.returns{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.returns ul{margin:0;padding-left:1.2em}
+.returns li{margin-bottom:6px}
+.envelope{border:2px dashed var(--ink);padding:18px 20px;font-family:var(--mono);font-size:.9rem;line-height:1.9;background:var(--paper)}
+.envelope p{margin:0}
+.env-cap{font-size:.9rem;color:var(--muted);margin-top:10px}
+
+/* Swap */
+.swap{display:grid;grid-template-columns:auto 1fr;gap:28px 40px;align-items:start}
+.cal{background:var(--mustard);border:2px solid var(--ink);min-width:170px;text-align:center;padding:14px 18px 16px}
+.cal .m{font-family:var(--mono);font-size:.9rem}
+.cal .d{font-family:var(--serif);font-size:3.6rem;line-height:1}
+.cal .w{font-weight:700}
+.swap dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 20px;margin:0 0 16px}
+.swap dt{font-weight:700}
+.swap dd{margin:0}
+
+/* Catalogue */
+.catalogue .wrap{padding-top:72px;padding-bottom:72px}
+.cat-intro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px;margin-bottom:24px}
+.cat-intro p{max-width:36em;margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;padding:18px 0;border-top:2px solid var(--ink)}
+.field label,.field legend{display:block;font-weight:700;margin-bottom:6px}
+.search{width:min(380px,100%)}
+input[type=search],input[type=email],input[type=text]{width:100%;min-height:48px;padding:10px 14px;border:2px solid var(--ink);border-radius:4px;background:var(--card);color:var(--ink);font:1rem var(--sans)}
+input::placeholder{color:#6B7A6F}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid var(--ink);border-radius:999px;background:var(--card)}
+.chip input:checked + span{background:var(--ink);color:var(--card)}
+.chip input:focus-visible + span{outline:3px solid var(--ink);outline-offset:3px}
+.count{font-family:var(--mono);font-size:.9rem;color:var(--muted);margin:0 0 8px}
+table.seeds{width:100%;border-collapse:collapse}
+.seeds caption{text-align:left}
+.seeds th{text-align:left;font-size:.85rem;color:var(--muted);font-weight:700;padding:10px 12px 10px 0;border-bottom:2px solid var(--ink)}
+.seeds td{padding:16px 12px 16px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.seeds .name{font-family:var(--serif);font-size:1.15rem;line-height:1.2}
+.seeds .crop{display:block;font-size:.9rem;color:var(--muted)}
+.seeds .code{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.easy{display:inline-block;font-size:.8rem;border:1px solid var(--leaf);color:var(--leaf);border-radius:3px;padding:0 6px;margin-top:4px}
+.stock{display:inline-flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+.stock i{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;display:inline-block;flex:none}
+.stock.in{color:var(--leaf)} .stock.in i{background:currentColor}
+.stock.low{color:#7A5A00} .stock.low i{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.stock.out{color:var(--stamp)}
+.stock-note{display:block;font-size:.85rem;color:var(--muted);font-weight:400}
+.empty{border:2px dashed var(--rule);padding:28px;text-align:center}
+.empty p{margin:0 0 12px}
+
+/* Reminders */
+.remind{background:var(--ink);color:var(--card)}
+.remind .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;padding-top:72px;padding-bottom:72px}
+.remind a{color:#CFE3C6}
+.remind :focus-visible{outline-color:var(--mustard)}
+.remind-copy p{color:#D9E2D6}
+form.signup{background:var(--card);color:var(--ink);border-radius:6px;padding:28px}
+.signup :focus-visible{outline-color:var(--ink)}
+.signup .field{margin-bottom:20px}
+.hint{display:block;font-size:.9rem;color:var(--muted);margin:-2px 0 8px;font-weight:400}
+.req{font-weight:400;color:var(--muted);font-size:.9rem}
+.err{display:block;color:var(--stamp);font-weight:700;font-size:.95rem;margin-top:6px}
+.err:empty{display:none}
+input[aria-invalid=true]{border-color:var(--stamp);box-shadow:0 0 0 1px var(--stamp)}
+.radios label{display:flex;gap:10px;align-items:center;font-weight:400;min-height:40px;cursor:pointer}
+.radios input{width:20px;height:20px;accent-color:var(--ink);margin:0}
+.summary{border:3px solid var(--stamp);padding:14px 18px;margin-bottom:20px;border-radius:4px}
+.summary h3{font-family:var(--sans);font-weight:700;font-size:1.05rem;margin:0 0 6px}
+.summary ul{margin:0;padding-left:1.2em}
+.summary a{color:var(--stamp);font-weight:700}
+.done{background:var(--card);color:var(--ink);border-radius:6px;border-left:8px solid var(--leaf);padding:24px 28px}
+.done:focus{outline:3px solid var(--mustard);outline-offset:3px}
+.done h3{margin-bottom:8px}
+.fine{font-size:.88rem;color:var(--muted);margin:14px 0 0}
+
+/* Footer */
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 40px;padding-top:36px;padding-bottom:48px;font-size:.95rem}
+.foot address{font-style:normal}
+.foot p{margin:0}
+
+/* Narrow */
+@media (max-width:860px){
+  .hero .wrap{grid-template-columns:1fr;gap:44px;padding-top:40px;padding-bottom:56px}
+  .bcard{max-width:360px;transform:rotate(-1deg);box-shadow:6px 6px 0 var(--ink)}
+  .stampmark{right:-6px}
+  .job{grid-template-columns:1fr;gap:16px}
+  .steps{grid-template-columns:1fr;gap:18px}
+  .steps li{padding:0 0 0 44px}
+  .returns{grid-template-columns:1fr}
+  .remind .wrap{grid-template-columns:1fr;gap:28px}
+}
+@media (max-width:600px){
+  .wrap{padding:0 18px}
+  .swap{grid-template-columns:1fr}
+  .cal{display:flex;align-items:baseline;gap:12px;text-align:left;min-width:0}
+  .cal .d{font-size:2.6rem}
+  .swap dl{grid-template-columns:1fr;gap:0}
+  .swap dd{margin-bottom:10px}
+  .site-nav ul{gap:2px 18px}
+  .seeds thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .seeds tr{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--rule)}
+  .seeds td{display:block;border:0;padding:0}
+  .seeds td.c-name{grid-column:1}
+  .seeds td.c-stock{grid-column:2;grid-row:1;text-align:right}
+  .seeds td.c-sow{grid-column:1 / -1}
+  .seeds td.c-sow::before{content:"Sow: ";color:var(--muted)}
+  .stock{white-space:normal}
+  form.signup{padding:20px}
+}
+@media (forced-colors:active){
+  .chip input:checked + span{outline:3px solid CanvasText}
+  .stock i{forced-color-adjust:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Thornbury Seed Library, home">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 31V14" stroke="#1F3B2D" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M17 17c0-6 4-10 11-10 0 7-4 10-11 10z" fill="#3E6B3A"/><path d="M17 21c0-5-3-8-9-8 0 5 3 8 9 8z" fill="#1F3B2D"/></svg>
+      <span>Thornbury Seed Library<small>at Thornbury Library</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Page sections">
+      <ul>
+        <li><a href="#borrow">Borrow</a></li>
+        <li><a href="#return">Return seeds</a></li>
+        <li><a href="#swap">Seed swap</a></li>
+        <li><a href="#catalogue">Catalogue</a></li>
+        <li><a href="#reminders">Reminders</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div>
+        <h1 id="hero-title">Borrow seeds. Grow them. Bring some back.</h1>
+        <p class="lede">A free seed library run by volunteers at Thornbury Library. Take home packets to grow this season, then save seed from your best plants so the next gardener can grow them too. No experience needed.</p>
+        <ul class="facts">
+          <li><b>Borrow</b><span>Up to 5 packets a month, free with your library card</span></li>
+          <li><b>Return</b><span>Seeds you save from your harvest, whenever they're ready</span></li>
+          <li><b>Swap</b><span>Second Saturday of every month, 10:00–13:00, Community Room</span></li>
+        </ul>
+        <div class="btns">
+          <a class="btn btn-primary" href="#catalogue">Browse the seeds</a>
+          <a class="btn btn-ghost" href="#swap">Next seed swap</a>
+        </div>
+      </div>
+
+      <div class="bcard" aria-hidden="true">
+        <div class="bcard-top"><span>Borrower's card</span><span>No. 0417</span></div>
+        <table>
+          <thead><tr><th>Variety</th><th style="text-align:right">Date out</th></tr></thead>
+          <tbody>
+            <tr><td>Scarlet Emperor bean</td><td>07 MAR</td></tr>
+            <tr><td>Little Gem lettuce</td><td>07 MAR</td></tr>
+            <tr><td>Russian Giant sunflower</td><td>14 MAR</td></tr>
+            <tr><td class="slot">——</td><td></td></tr>
+            <tr><td class="slot">——</td><td></td></tr>
+          </tbody>
+        </table>
+        <p class="bcard-foot">5 packets per calendar month · return saved seed any time</p>
+        <div class="stampmark">FREE WITH<br>LIBRARY CARD</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="jobs" aria-label="How the seed library works">
+    <div class="wrap">
+      <div class="job" id="borrow">
+        <div class="job-head">
+          <h2>Borrow seeds</h2>
+          <p>Free for anyone with a Thornbury Library card. No card yet? Staff at the front desk can make you one in a few minutes.</p>
+        </div>
+        <ol class="steps">
+          <li><strong>Pick up to 5 packets</strong><p>The seed cabinet is beside the gardening shelves. Check the catalogue below to see what's in.</p></li>
+          <li><strong>Check them out at the desk</strong><p>Packets go on your card like a book, so we know what's growing. There are no late fees.</p></li>
+          <li><strong>Sow and grow</strong><p>Each packet has sowing dates and spacing on the back. Ask a volunteer if you're unsure where to start.</p></li>
+        </ol>
+      </div>
+
+      <div class="job" id="return">
+        <div class="job-head">
+          <h2>Return saved seeds</h2>
+          <p>Returning seed is how the library keeps going. It's encouraged, never required. If a crop fails, that's fine. Tell us so we learn which varieties suit local gardens.</p>
+        </div>
+        <div class="returns">
+          <div>
+            <h3>What we can take</h3>
+            <ul>
+              <li>Seed saved from <strong>open-pollinated or heirloom</strong> plants (every packet we lend is one)</li>
+              <li>Clean, completely dry seed, with pods and chaff removed</li>
+              <li>Seed saved this year or last</li>
+            </ul>
+            <h3>What we can't take</h3>
+            <ul>
+              <li>Seed from F1 hybrids. It won't grow true to type</li>
+              <li>Damp, mouldy or treated seed</li>
+            </ul>
+            <p>Drop envelopes in the returns box at the seed cabinet during library hours, or bring them to the swap.</p>
+          </div>
+          <div>
+            <div class="envelope" role="img" aria-label="Example envelope label: Variety, Little Gem lettuce. Year saved, 2026. Grown in, Thornbury back garden. Notes, Sweet, slow to bolt.">
+              <p>Variety: Little Gem lettuce</p>
+              <p>Year saved: 2026</p>
+              <p>Grown in: Thornbury, back garden</p>
+              <p>Notes: sweet, slow to bolt</p>
+            </div>
+            <p class="env-cap">Label each envelope like this. Paper envelopes are best; plastic bags trap moisture.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="job" id="swap">
+        <div class="job-head">
+          <h2>Monthly seed swap</h2>
+          <p>Bring spare seed, seedlings or questions. You don't need anything to swap to come along.</p>
+        </div>
+        <div class="swap">
+          <div class="cal" id="swap-cal">
+            <span class="m" id="swap-month">Every month</span>
+            <span class="d" id="swap-day">2nd</span>
+            <span class="w" id="swap-weekday">Saturday</span>
+          </div>
+          <div>
+            <p id="swap-next"><strong>Second Saturday of every month.</strong></p>
+            <dl>
+              <dt>Time</dt><dd>10:00–13:00 (drop in any time)</dd>
+              <dt>Where</dt><dd>Community Room, Thornbury Library, ground floor (step-free)</dd>
+              <dt>Cost</dt><dd>Free. No booking needed</dd>
+              <dt>Bring</dt><dd>Labelled seed envelopes, spare seedlings, or just yourself</dd>
+            </dl>
+            <a class="btn btn-ghost" href="#reminders">Get a reminder before each swap</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="catalogue" id="catalogue" aria-labelledby="cat-title">
+    <div class="wrap">
+      <div class="cat-intro">
+        <h2 id="cat-title">What's in the seed cabinet</h2>
+        <p>Stock is counted by volunteers each Monday, so a packet may have gone by the time you visit. Varieties marked "Good first crop" are forgiving for beginners.</p>
+      </div>
+
+      <div class="tools" role="search" aria-label="Filter the seed catalogue">
+        <div class="field search">
+          <label for="q">Search seeds</label>
+          <input type="search" id="q" name="q" placeholder="Try tomato, bean or basil" autocomplete="off" aria-describedby="count">
+        </div>
+        <fieldset class="field">
+          <legend>Availability</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="stock" value="all" checked><span>All</span></label>
+            <label class="chip"><input type="radio" name="stock" value="in"><span>In stock</span></label>
+            <label class="chip"><input type="radio" name="stock" value="low"><span>Running low</span></label>
+            <label class="chip"><input type="radio" name="stock" value="out"><span>Out</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <p class="count" id="count" role="status" aria-live="polite">Showing all 10 varieties</p>
+
+      <table class="seeds" id="seed-table">
+        <caption class="sr-only">Seed varieties with sowing months and availability</caption>
+        <thead><tr><th scope="col">Variety</th><th scope="col">Sow</th><th scope="col">Availability</th></tr></thead>
+        <tbody id="seed-rows"></tbody>
+      </table>
+
+      <div class="empty" id="empty" hidden>
+        <p><strong>No seeds match "<span id="empty-q"></span>"<span id="empty-f"></span>.</strong></p>
+        <p>Try a crop name like "bean", or ask a volunteer. We may have it at the next swap.</p>
+        <button type="button" class="btn btn-ghost" id="clear">Clear search and filters</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="remind" id="reminders" aria-labelledby="remind-title">
+    <div class="wrap">
+      <div class="remind-copy">
+        <h2 id="remind-title">Get a reminder before each swap</h2>
+        <p>One short email before each monthly swap, with the date and anything special that's happening, such as a seed-saving demo or a glut of squash seedlings.</p>
+        <p>We only use your email for swap reminders. Every email has an unsubscribe link.</p>
+      </div>
+
+      <div id="form-area">
+        <form class="signup" id="signup" novalidate>
+          <div class="summary" id="summary" tabindex="-1" hidden>
+            <h3 id="summary-title">Please fix the following</h3>
+            <ul id="summary-list"></ul>
+          </div>
+
+          <div class="field">
+            <label for="name">First name <span class="req">(optional)</span></label>
+            <input type="text" id="name" name="name" autocomplete="given-name">
+          </div>
+
+          <div class="field">
+            <label for="email">Email address</label>
+            <span class="hint" id="email-hint">For example, sam@example.com</span>
+            <input type="email" id="email" name="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="email-hint email-err">
+            <span class="err" id="email-err"></span>
+          </div>
+
+          <fieldset class="field radios" id="when" aria-describedby="when-err">
+            <legend>When should we remind you?</legend>
+            <label><input type="radio" name="when" value="week"> A week before</label>
+            <label><input type="radio" name="when" value="day"> The day before</label>
+            <label><input type="radio" name="when" value="both"> Both</label>
+            <span class="err" id="when-err"></span>
+          </fieldset>
+
+          <button type="submit" class="btn btn-primary">Sign up for reminders</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <address>
+      <strong>Thornbury Seed Library</strong><br>
+      Inside Thornbury Library, ground floor<br>
+      Run by volunteers. Ask at the front desk.
+    </address>
+    <p>Seed library open whenever the library is open.<br>Want to volunteer? Leave your name at the front desk.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  /* ---------- Catalogue ---------- */
+  var SEEDS = [
+    {id:"TOM-01", name:"Gardener's Delight", crop:"Cherry tomato", sow:"Feb–Apr, indoors", stock:"in", n:14, easy:true},
+    {id:"TOM-02", name:"Cherokee Purple", crop:"Beefsteak tomato", sow:"Feb–Apr, indoors", stock:"low", n:2, easy:false},
+    {id:"BEA-01", name:"Scarlet Emperor", crop:"Runner bean", sow:"May–Jun, outdoors", stock:"in", n:11, easy:true},
+    {id:"BEA-02", name:"Blue Lake", crop:"Climbing French bean", sow:"May–Jul, outdoors", stock:"low", n:3, easy:true},
+    {id:"PEA-01", name:"Kelvedon Wonder", crop:"Garden pea", sow:"Mar–Jun, outdoors", stock:"in", n:9, easy:true},
+    {id:"LET-01", name:"Little Gem", crop:"Lettuce", sow:"Mar–Aug, outdoors", stock:"in", n:17, easy:true},
+    {id:"BEE-01", name:"Bull's Blood", crop:"Beetroot", sow:"Apr–Jul, outdoors", stock:"out", n:0, easy:true},
+    {id:"CUC-01", name:"Boothby's Blonde", crop:"Cucumber", sow:"Apr–May, indoors", stock:"out", n:0, easy:false},
+    {id:"HER-01", name:"Genovese", crop:"Basil", sow:"Mar–Jun, indoors", stock:"low", n:4, easy:false},
+    {id:"FLO-01", name:"Russian Giant", crop:"Sunflower", sow:"Apr–May, outdoors", stock:"in", n:8, easy:true}
+  ];
+  var LABEL = {in:"In stock", low:"Running low", out:"Out of stock"};
+  var FILTER_TEXT = {in:"in stock", low:"running low", out:"out of stock"};
+
+  var rows = document.getElementById("seed-rows");
+  var table = document.getElementById("seed-table");
+  var q = document.getElementById("q");
+  var count = document.getElementById("count");
+  var empty = document.getElementById("empty");
+  var radios = document.querySelectorAll('input[name="stock"]');
+
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function note(s){
+    if(s.stock==="in") return s.n+" packets";
+    if(s.stock==="low") return "Only "+s.n+" left";
+    return "Back after the next swap, we hope";
+  }
+  rows.innerHTML = SEEDS.map(function(s){
+    return '<tr data-id="'+s.id+'" data-stock="'+s.stock+'" data-text="'+esc((s.name+" "+s.crop+" "+s.sow).toLowerCase())+'">'+
+      '<td class="c-name"><span class="name">'+esc(s.name)+'</span><span class="crop">'+esc(s.crop)+' <span class="code">· '+s.id+'</span></span>'+
+      (s.easy?'<span class="easy">Good first crop</span>':'')+'</td>'+
+      '<td class="c-sow">'+esc(s.sow)+'</td>'+
+      '<td class="c-stock"><span class="stock '+s.stock+'"><i aria-hidden="true"></i>'+LABEL[s.stock]+'</span><span class="stock-note">'+note(s)+'</span></td>'+
+      '</tr>';
+  }).join("");
+  var trs = rows.querySelectorAll("tr");
+
+  function currentStock(){var v="all";radios.forEach(function(r){if(r.checked)v=r.value;});return v;}
+  function setStock(v){radios.forEach(function(r){r.checked=(r.value===v);});}
+
+  function apply(){
+    var term = q.value.trim().toLowerCase();
+    var st = currentStock();
+    var shown = 0;
+    trs.forEach(function(tr){
+      var ok = (!term || tr.dataset.text.indexOf(term)>-1) && (st==="all" || tr.dataset.stock===st);
+      tr.hidden = !ok; if(ok) shown++;
+    });
+    table.hidden = shown===0;
+    empty.hidden = shown!==0;
+    if(shown===0){
+      document.getElementById("empty-q").textContent = q.value.trim() || "your filters";
+      document.getElementById("empty-f").textContent = (st!=="all" && q.value.trim()) ? " that are "+FILTER_TEXT[st] : "";
+    }
+    var msg;
+    if(shown===0) msg = "No varieties match";
+    else if(shown===SEEDS.length) msg = "Showing all "+SEEDS.length+" varieties";
+    else msg = "Showing "+shown+" of "+SEEDS.length+" varieties";
+    clearTimeout(apply.t);
+    apply.t = setTimeout(function(){ count.textContent = msg; }, term ? 400 : 0); /* avoid per-keystroke announcements */
+  }
+
+  /* Keep search/filter in the URL without adding a history entry per keystroke */
+  function writeURL(){
+    var p = new URLSearchParams(location.search);
+    var term = q.value.trim(), st = currentStock();
+    term ? p.set("q", term) : p.delete("q");
+    st!=="all" ? p.set("stock", st) : p.delete("stock");
+    var s = p.toString();
+    history.replaceState(null, "", location.pathname + (s ? "?"+s : "") + location.hash);
+  }
+  function readURL(){
+    var p = new URLSearchParams(location.search);
+    q.value = p.get("q") || "";
+    var st = p.get("stock");
+    setStock(LABEL[st] ? st : "all");
+  }
+  var urlTimer;
+  q.addEventListener("input", function(){ apply(); clearTimeout(urlTimer); urlTimer=setTimeout(writeURL, 300); });
+  radios.forEach(function(r){ r.addEventListener("change", function(){ apply(); writeURL(); }); });
+  document.getElementById("clear").addEventListener("click", function(){
+    q.value=""; setStock("all"); apply(); writeURL(); q.focus();
+  });
+  window.addEventListener("popstate", function(){ readURL(); apply(); });
+  readURL(); apply();
+
+  /* ---------- Next swap date (date-only, library's local calendar) ---------- */
+  function secondSaturday(y, m){
+    var d = new Date(y, m, 1);
+    var first = 1 + ((6 - d.getDay() + 7) % 7);
+    return new Date(y, m, first + 7, 13, 0, 0); /* ends 13:00 */
+  }
+  var now = new Date();
+  var next = secondSaturday(now.getFullYear(), now.getMonth());
+  if(now > next) next = secondSaturday(now.getFullYear(), now.getMonth()+1);
+  try{
+    var loc = "en-GB";
+    document.getElementById("swap-month").textContent = next.toLocaleDateString(loc,{month:"long", year:"numeric"});
+    document.getElementById("swap-day").textContent = next.getDate();
+    document.getElementById("swap-weekday").textContent = "Saturday";
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = Math.round((new Date(next.getFullYear(), next.getMonth(), next.getDate()) - today)/86400000);
+    var when = days===0 ? "today" : days===1 ? "tomorrow" : "in "+days+" days";
+    document.getElementById("swap-next").innerHTML = "<strong>Next swap: "+next.toLocaleDateString(loc,{weekday:"long", day:"numeric", month:"long"})+"</strong> ("+when+"). Then the second Saturday of every month.";
+  }catch(e){/* static fallback text remains */}
+
+  /* ---------- Reminder sign-up ---------- */
+  var form = document.getElementById("signup");
+  var email = document.getElementById("email");
+  var summary = document.getElementById("summary");
+  var list = document.getElementById("summary-list");
+  var submitted = false;
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function checks(){
+    var errs = [];
+    var e = email.value.trim();
+    if(!e) errs.push({id:"email", box:"email-err", msg:"Enter your email address"});
+    else if(!EMAIL_RE.test(e)) errs.push({id:"email", box:"email-err", msg:"Enter an email address like sam@example.com"});
+    if(!form.querySelector('input[name="when"]:checked')) errs.push({id:"when", focus:'input[name="when"]', box:"when-err", msg:"Choose when you'd like a reminder"});
+    return errs;
+  }
+  function show(errs){
+    ["email-err","when-err"].forEach(function(b){document.getElementById(b).textContent="";});
+    email.removeAttribute("aria-invalid");
+    errs.forEach(function(er){
+      document.getElementById(er.box).textContent = er.msg;
+      if(er.id==="email") email.setAttribute("aria-invalid","true");
+    });
+    list.innerHTML = errs.map(function(er){return '<li><a href="#'+(er.id==="when"?"when-week":er.id)+'" data-target="'+er.id+'">'+er.msg+'</a></li>';}).join("");
+    summary.hidden = errs.length===0;
+  }
+  form.querySelector('input[value="week"]').id = "when-week";
+  list.addEventListener("click", function(ev){
+    var a = ev.target.closest("a"); if(!a) return;
+    ev.preventDefault();
+    var t = a.dataset.target==="when" ? (form.querySelector('input[name="when"]:checked') || document.getElementById("when-week")) : document.getElementById(a.dataset.target);
+    t.focus(); t.scrollIntoView({block:"center"});
+  });
+  /* Re-check only after a first submit attempt, and only on blur/change, to avoid premature errors */
+  email.addEventListener("blur", function(){ if(submitted) show(checks()); });
+  email.addEventListener("input", function(){ if(submitted && EMAIL_RE.test(email.value.trim())) show(checks()); });
+  form.addEventListener("change", function(ev){ if(submitted && ev.target.name==="when") show(checks()); });
+
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    submitted = true;
+    email.value = email.value.trim();
+    var errs = checks();
+    show(errs);
+    if(errs.length){ summary.focus(); return; }
+    var name = document.getElementById("name").value.trim();
+    var when = {week:"a week before", day:"the day before", both:"a week before and the day before"}[form.querySelector('input[name="when"]:checked').value];
+    var area = document.getElementById("form-area");
+    area.innerHTML =
+      '<div class="signup done" tabindex="-1" id="done">'+
+        '<h3>'+(name ? "Thanks, "+esc(name)+"." : "Thanks.")+'</h3>'+
+        '<p>We\'ll email <strong>'+esc(email.value)+'</strong> '+when+' each swap.</p>'+
+        '<p>Wrong address? <button type="button" class="btn btn-ghost" id="again">Change details</button></p>'+
+        '<p class="fine">Preview page: this form isn\'t connected to the mailing list yet, so nothing has been sent or saved.</p>'+
+      '</div>';
+    var done = document.getElementById("done"); done.focus();
+    document.getElementById("again").addEventListener("click", function(){
+      area.innerHTML = ""; area.appendChild(form);
+      email.focus();
+    });
+  });
+})();
+</script>
+</body>
+</html>

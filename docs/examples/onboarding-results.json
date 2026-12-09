@@ -29,7 +29,7 @@
     "docFits": true,
     "focusOnOpen": "back",
     "focusOnFailure": "approve",
-    "focusOnSuccess": "BODY",
+    "focusOnSuccess": "approvalSuccess",
     "focusOnReturn": "search",
     "errors": []
   },
@@ -63,7 +63,7 @@
     "docFits": true,
     "focusOnOpen": "back",
     "focusOnFailure": "approve",
-    "focusOnSuccess": "BODY",
+    "focusOnSuccess": "approvalSuccess",
     "focusOnReturn": "search",
     "errors": []
   }

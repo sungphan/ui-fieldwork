@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan &amp; billing · Ledgerly settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F3; --sheet:#FFFFFF; --ink:#17212B; --ink-2:#4A5763; --ink-3:#6B7782;
+  --rule:#D5DCE1; --rule-2:#E7EBEE;
+  --ledger:#17614A; --ledger-dk:#0F4A38; --ledger-bg:#E6F1EC;
+  --flag:#B3261E; --flag-bg:#FBEAE8;
+  --ochre:#8A5A00; --ochre-bg:#FBF1DC;
+  --sans:"Instrument Sans",ui-sans-serif,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --r:6px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--sans)}
+a{color:var(--ledger)}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--ledger);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* shell */
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid var(--rule);background:var(--sheet)}
+.logo{font-weight:700;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.logo b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:4px;background:var(--ink);color:#fff;font-size:13px}
+.workspace{margin-left:auto;color:var(--ink-2);font-size:14px}
+.shell{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;max-width:1120px;margin:0 auto;padding:32px 24px 96px}
+.side h2{font-size:13px;font-weight:600;color:var(--ink-3);margin:0 0 8px}
+.side ul{list-style:none;margin:0;padding:0}
+.side a{display:block;padding:7px 10px;border-radius:var(--r);color:var(--ink-2);text-decoration:none;font-size:14px}
+.side a:hover{background:var(--rule-2);color:var(--ink)}
+.side a[aria-current="page"]{background:var(--sheet);color:var(--ink);font-weight:600;box-shadow:inset 2px 0 0 var(--ledger)}
+
+h1{font-size:28px;line-height:1.2;letter-spacing:-.015em;margin:0 0 4px}
+.lede{color:var(--ink-2);margin:0 0 24px}
+
+/* banner */
+.banner{display:flex;gap:14px;align-items:flex-start;border:1px solid #E7B9B4;background:var(--flag-bg);border-radius:var(--r);padding:14px 16px;margin-bottom:28px}
+.banner.ok{border-color:#A9CDBE;background:var(--ledger-bg)}
+.banner .mark{flex:none;width:20px;height:20px;border-radius:50%;background:var(--flag);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;margin-top:1px}
+.banner.ok .mark{background:var(--ledger)}
+.banner p{margin:0}
+.banner .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* sections as ruled ledger blocks */
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r)}
+section.block{padding:24px 28px;border-top:1px solid var(--rule)}
+section.block:first-child{border-top:0}
+.block-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.block-head h2{font-size:19px;margin:0;letter-spacing:-.01em}
+.block-head .meta{color:var(--ink-3);font-size:14px}
+section.block{scroll-margin-top:16px}
+
+/* buttons */
+.btn{font:600 14px/1 var(--sans);border-radius:var(--r);padding:10px 14px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn:hover{border-color:#B6C1C9;background:#FAFBFA}
+.btn.primary{background:var(--ledger);border-color:var(--ledger);color:#fff}
+.btn.primary:hover{background:var(--ledger-dk)}
+.btn.danger{border-color:var(--flag);color:var(--flag)}
+.btn.link{border:0;background:none;padding:6px 4px;color:var(--ledger);min-height:32px;text-decoration:underline;text-underline-offset:2px}
+.btn[aria-busy="true"]{opacity:.75;cursor:progress}
+.btn:disabled{cursor:not-allowed;opacity:.55}
+
+/* plan summary */
+.plan-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.plan-name{font-size:22px;font-weight:700;margin:0}
+.plan-price{color:var(--ink-2);margin:2px 0 0}
+.plan-total{text-align:right}
+.plan-total .big{font:500 26px/1.1 var(--mono)}
+.plan-total small{display:block;color:var(--ink-3);font-size:13px;margin-top:4px}
+.pending-note{margin-top:12px;font-size:14px;color:var(--ochre);background:var(--ochre-bg);padding:8px 12px;border-radius:var(--r);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* seat tally — the one bold element */
+.seats{margin-top:22px;padding-top:20px;border-top:1px dashed var(--rule)}
+.seats-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.seats-row h3{font-size:15px;margin:0}
+.tally{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:12px 0 8px;max-width:640px}
+.tally.wide{grid-template-columns:repeat(20,minmax(0,1fr))}
+.cell{height:28px;border-radius:3px;border:1px solid var(--rule);background:var(--paper)}
+.cell.used{background:var(--ink);border-color:var(--ink)}
+.cell.add{background:var(--ledger-bg);border:1.5px dashed var(--ledger)}
+.cell.remove{background:repeating-linear-gradient(135deg,var(--flag-bg) 0 4px,#fff 4px 8px);border:1.5px solid var(--flag)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:2px;display:inline-block;border:1px solid var(--rule)}
+.legend .u{background:var(--ink);border-color:var(--ink)}
+.legend .a{background:var(--paper)}
+.seat-form{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-top:18px}
+.field label,.field .label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.stepper{display:inline-flex;border:1px solid #AEB9C2;border-radius:var(--r);overflow:hidden;background:#fff}
+.stepper button{width:44px;height:44px;border:0;background:var(--paper);font:600 20px/1 var(--sans);color:var(--ink);cursor:pointer}
+.stepper button:hover{background:var(--rule-2)}
+.stepper input{width:64px;height:44px;border:0;border-left:1px solid var(--rule);border-right:1px solid var(--rule);text-align:center;font:500 17px var(--mono);color:var(--ink);-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button{appearance:none}
+.stepper.invalid{border-color:var(--flag);box-shadow:0 0 0 1px var(--flag)}
+.quote{flex:1 1 260px;min-width:0;font-size:14px;color:var(--ink-2);padding:10px 12px;border-left:3px solid var(--rule);min-height:44px}
+.quote strong{color:var(--ink)}
+.quote.up{border-left-color:var(--ledger)}
+.quote.down{border-left-color:var(--ochre)}
+
+/* inline messages */
+.msg{margin-top:14px;padding:10px 12px;border-radius:var(--r);font-size:14px;display:none}
+.msg.show{display:block}
+.msg.err{background:var(--flag-bg);color:#7A1A14;border:1px solid #E7B9B4}
+.msg.ok{background:var(--ledger-bg);color:var(--ledger-dk);border:1px solid #A9CDBE}
+.msg.wait{background:var(--ochre-bg);color:#5E3E00;border:1px solid #EBD3A0}
+.field-err{color:var(--flag);font-size:13px;margin-top:6px}
+
+/* usage */
+.usage{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.metric{padding:4px 24px 4px 0}
+.metric + .metric{padding-left:24px;border-left:1px solid var(--rule-2)}
+.metric h3{font-size:14px;font-weight:600;color:var(--ink-2);margin:0}
+.metric .val{font:500 30px/1.15 var(--mono);margin:6px 0 2px}
+.metric p{margin:0;font-size:13px;color:var(--ink-3)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:44px;margin-top:12px}
+.bars span{flex:1;background:#9FB4C2;border-radius:2px 2px 0 0;min-height:2px}
+.bars span:last-child{background:var(--ink)}
+.bars-x{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);margin-top:4px;font-family:var(--mono)}
+
+/* plan comparison */
+.compare{border:0;margin:0;padding:0;min-width:0}
+.compare legend{font-weight:600;font-size:14px;margin-bottom:10px;padding:0}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.plan-opt{position:relative;border:1px solid var(--rule);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;background:#fff}
+.plan-opt:hover{border-color:#AEB9C2}
+.plan-opt input{position:absolute;top:18px;right:16px;width:18px;height:18px;accent-color:var(--ledger);margin:0}
+.plan-opt:has(input:checked){border-color:var(--ledger);box-shadow:0 0 0 1px var(--ledger)}
+.plan-opt:has(input:focus-visible){outline:2px solid var(--ledger);outline-offset:2px}
+.plan-opt.unavailable{cursor:not-allowed;background:#FAFBFA}
+.plan-opt.unavailable .po-name,.plan-opt.unavailable .po-price{color:var(--ink-3)}
+.po-name{font-weight:700;font-size:17px;padding-right:28px}
+.po-tag{font-size:12px;font-weight:600;color:var(--ledger-dk);background:var(--ledger-bg);border-radius:3px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.po-price{font:500 20px var(--mono)}
+.po-price small{font:400 13px var(--sans);color:var(--ink-3)}
+.po-est{font-size:13px;color:var(--ink-2)}
+.plan-opt ul{margin:0;padding:0;list-style:none;font-size:14px;border-top:1px solid var(--rule-2)}
+.plan-opt li{padding:6px 0;border-bottom:1px solid var(--rule-2);display:flex;justify-content:space-between;gap:8px}
+.plan-opt li span:last-child{text-align:right;color:var(--ink)}
+.plan-opt li span:first-child{color:var(--ink-3)}
+.plan-opt li.limit span:last-child{color:var(--flag);font-weight:600}
+.po-reason{font-size:13px;color:var(--flag)}
+.proration{margin-top:16px;border:1px solid var(--rule);border-radius:var(--r);padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--paper)}
+.proration p{margin:0}
+.proration .calc{font-size:13px;color:var(--ink-3);margin-top:4px}
+
+/* card */
+.card-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.card-chip{width:56px;height:38px;border-radius:5px;background:#1A1F71;color:#fff;display:grid;place-items:center;font:700 italic 14px var(--sans);letter-spacing:.02em}
+.card-chip.mc{background:#252525}.card-chip.amex{background:#2E77BC}
+.card-info{flex:1;min-width:180px}
+.card-info strong{display:block}
+.card-info span{color:var(--ink-3);font-size:14px}
+.cardform{margin-top:20px;border-top:1px dashed var(--rule);padding-top:20px;max-width:560px}
+.cardform[hidden]{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.field{margin-bottom:14px;min-width:0}
+.field input{width:100%;height:44px;border:1px solid #AEB9C2;border-radius:var(--r);padding:0 12px;font:400 15px var(--sans);color:var(--ink);background:#fff}
+.field input.mono{font-family:var(--mono)}
+.field input[aria-invalid="true"]{border-color:var(--flag);box-shadow:0 0 0 1px var(--flag)}
+.hint{font-size:13px;color:var(--ink-3);margin-top:4px}
+.err-summary{border:1px solid #E7B9B4;background:var(--flag-bg);border-radius:var(--r);padding:12px 14px;margin-bottom:16px}
+.err-summary h3{margin:0 0 6px;font-size:15px;color:#7A1A14}
+.err-summary ul{margin:0;padding-left:18px;font-size:14px}
+.err-summary a{color:#7A1A14}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sim-note{font-size:13px;color:var(--ink-3);margin:0 0 14px}
+
+/* invoices */
+table{width:100%;border-collapse:collapse;font-size:14px}
+caption{text-align:left;color:var(--ink-3);font-size:13px;padding-bottom:8px}
+th{text-align:left;font-weight:600;color:var(--ink-3);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--rule)}
+td{padding:11px 10px;border-bottom:1px solid var(--rule-2);vertical-align:middle}
+th.r,td.r{text-align:right}
+tr.failed td{background:#FDF5F4}
+.status{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ledger)}
+.status.failed{color:var(--flag)}.status.failed::before{background:var(--flag)}
+.status.paid{color:var(--ledger-dk)}
+.status.pending{color:var(--ochre)}.status.pending::before{background:var(--ochre)}
+.row-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.row-actions .btn{min-height:34px;padding:7px 10px;font-size:13px}
+.row-msg{font-size:13px;margin-top:6px}
+.row-msg.err{color:var(--flag)}.row-msg.ok{color:var(--ledger-dk)}.row-msg.wait{color:var(--ochre)}
+
+/* prototype control */
+.proto{position:fixed;right:16px;bottom:16px;z-index:5;background:var(--ink);color:#E9EEF1;border-radius:var(--r);font-size:13px;max-width:300px;box-shadow:0 6px 24px rgba(23,33,43,.25)}
+.proto summary{cursor:pointer;padding:9px 12px;font-weight:600;list-style:none}
+.proto summary::-webkit-details-marker{display:none}
+.proto summary::before{content:"▸ ";}
+.proto[open] summary::before{content:"▾ ";}
+.proto .pbody{padding:0 12px 12px}
+.proto label{display:flex;gap:8px;align-items:center;padding:4px 0;cursor:pointer}
+.proto p{margin:0 0 6px;color:#B9C4CC}
+
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:16px;padding:16px 16px 96px}
+  .side{overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:thin}
+  .side h2{display:none}
+  .side ul{display:flex;gap:4px;white-space:nowrap;padding-bottom:6px}
+  .side a[aria-current="page"]{box-shadow:inset 0 -2px 0 var(--ledger)}
+  .plans{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  body{font-size:15px}
+  .topbar{padding:10px 16px}
+  .workspace{font-size:13px}
+  h1{font-size:24px}
+  section.block{padding:20px 16px}
+  .plan-top{grid-template-columns:1fr;gap:10px}
+  .plan-total{text-align:left}
+  .tally,.tally.wide{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .cell{height:24px}
+  .usage{grid-template-columns:1fr}
+  .metric{padding:0 0 16px}
+  .metric + .metric{padding:16px 0 0;border-left:0;border-top:1px solid var(--rule-2)}
+  .proration{grid-template-columns:1fr}
+  .grid2,.grid3{grid-template-columns:1fr 1fr}
+  .grid3 .field:first-child{grid-column:1/-1}
+  .banner{padding:12px}
+  /* invoices: stacked rows */
+  table,tbody,tr,td{display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  tr{border-bottom:1px solid var(--rule);padding:10px 0}
+  td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:12px}
+  td::before{content:attr(data-label);color:var(--ink-3);font-size:13px}
+  td.r{text-align:right}
+  td.actions-cell{display:block;padding-top:8px}
+  td.actions-cell::before{content:none}
+  .row-actions{justify-content:flex-start}
+  tr.failed{background:#FDF5F4;margin:0 -16px;padding:10px 16px}
+  tr.failed td{background:none}
+  .proto{left:16px;right:16px;max-width:none}
+}
+@media (prefers-reduced-motion:no-preference){.btn,.plan-opt,.cell{transition:background-color .15s,border-color .15s}}
+@media (forced-colors:active){.cell.used,.cell.add,.cell.remove{forced-color-adjust:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="logo"><b aria-hidden="true">L</b>Ledgerly</span>
+  <span class="workspace">Northfold Studio · admin</span>
+</header>
+
+<div class="shell">
+  <nav class="side" aria-label="Settings">
+    <h2>Settings</h2>
+    <ul>
+      <li><a href="#">Workspace</a></li>
+      <li><a href="#">Members</a></li>
+      <li><a href="#" aria-current="page">Plan &amp; billing</a></li>
+      <li><a href="#">Invoice templates</a></li>
+      <li><a href="#">Client portal</a></li>
+      <li><a href="#">Integrations</a></li>
+    </ul>
+  </nav>
+
+  <main id="main">
+    <h1>Plan &amp; billing</h1>
+    <p class="lede">Billed monthly to Northfold Studio. All prices in USD, excluding tax.</p>
+
+    <div id="banner" class="banner" role="region" aria-labelledby="banner-text">
+      <span class="mark" aria-hidden="true">!</span>
+      <div>
+        <p id="banner-text"><strong>The 3 Dec payment of <span class="num">$192.00</span> failed.</strong> Visa •••• 4242 was declined (insufficient funds). We’ll retry automatically on 12 Dec 2026; your workspace stays active until then.</p>
+        <div class="actions" id="banner-actions">
+          <button class="btn primary" type="button" data-retry="INV-2026-0012">Retry payment now</button>
+          <a class="btn" href="#payment" data-open-card>Use a different card</a>
+        </div>
+        <p class="row-msg" id="banner-msg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <!-- Current plan + seats -->
+      <section class="block" id="plan" aria-labelledby="plan-h">
+        <div class="block-head">
+          <h2 id="plan-h">Current plan</h2>
+          <span class="meta" id="period">Billing period 3 Dec 2026 – 2 Jan 2027</span>
+        </div>
+        <div class="plan-top">
+          <div>
+            <p class="plan-name" id="plan-name">Studio</p>
+            <p class="plan-price"><span class="num" id="plan-rate">$12</span> per seat / month · renews <strong>3 Jan 2027</strong></p>
+          </div>
+          <div class="plan-total">
+            <div class="big" id="plan-total">$192.00</div>
+            <small id="plan-total-note">per month for 16 seats</small>
+          </div>
+        </div>
+        <div id="pending" class="pending-note" hidden></div>
+
+        <div class="seats">
+          <div class="seats-row">
+            <h3>Seats</h3>
+            <span class="meta" style="color:var(--ink-2);font-size:14px"><span class="num" id="used-count">14</span> of <span class="num" id="seat-count">16</span> used · <a href="#">Manage members</a></span>
+          </div>
+          <div class="tally" id="tally" role="img" aria-label="14 of 16 seats used"></div>
+          <ul class="legend">
+            <li><i class="u"></i>Assigned to a member</li>
+            <li><i class="a"></i>Available</li>
+            <li id="lg-add" hidden><i style="background:var(--ledger-bg);border:1.5px dashed var(--ledger)"></i>Adding</li>
+            <li id="lg-rem" hidden><i style="background:var(--flag-bg);border:1.5px solid var(--flag)"></i>Removing</li>
+          </ul>
+
+          <form class="seat-form" id="seat-form" novalidate>
+            <div class="field" style="margin:0">
+              <label for="seat-input">Total seats</label>
+              <div class="stepper" id="stepper">
+                <button type="button" id="seat-dec" aria-label="Remove one seat">−</button>
+                <input id="seat-input" type="number" inputmode="numeric" min="1" step="1" value="16" aria-describedby="seat-quote seat-err">
+                <button type="button" id="seat-inc" aria-label="Add one seat">+</button>
+              </div>
+            </div>
+            <div class="quote" id="seat-quote" aria-live="polite">Change the total to see the cost before you save.</div>
+            <button class="btn primary" type="submit" id="seat-save">Update seats</button>
+          </form>
+          <p class="field-err" id="seat-err" hidden></p>
+          <div class="msg" id="seat-msg" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Usage -->
+      <section class="block" id="usage" aria-labelledby="usage-h">
+        <div class="block-head">
+          <h2 id="usage-h">Usage this period</h2>
+          <span class="meta">3 – 9 Dec 2026 · updated hourly</span>
+        </div>
+        <div class="usage">
+          <div class="metric">
+            <h3>Invoices sent</h3>
+            <div class="val">86</div>
+            <p>Unlimited on Studio. Starter caps at 50 a month.</p>
+            <div class="bars" aria-hidden="true" id="bars-inv"></div>
+            <div class="bars-x" aria-hidden="true"><span>3 Dec</span><span>9 Dec</span></div>
+          </div>
+          <div class="metric">
+            <h3>Client portal views</h3>
+            <div class="val">412</div>
+            <p>Across 37 clients · last period 1,318 in total</p>
+            <div class="bars" aria-hidden="true" id="bars-por"></div>
+            <div class="bars-x" aria-hidden="true"><span>3 Dec</span><span>9 Dec</span></div>
+          </div>
+        </div>
+        <p class="sr-only">Daily invoices sent 3 to 9 December: 18, 14, 3, 2, 21, 16, 12. Daily portal views: 74, 66, 19, 11, 92, 81, 69.</p>
+      </section>
+
+      <!-- Change plan -->
+      <section class="block" id="change" aria-labelledby="change-h">
+        <div class="block-head">
+          <h2 id="change-h">Change plan</h2>
+          <span class="meta">Prices per seat, per month</span>
+        </div>
+        <form id="plan-form" novalidate>
+          <fieldset class="compare">
+            <legend>Choose a plan for your <span id="legend-seats">16</span> seats</legend>
+            <div class="plans" id="plans"></div>
+          </fieldset>
+          <div class="proration" id="proration" hidden>
+            <div>
+              <p id="pro-main"></p>
+              <p class="calc" id="pro-calc"></p>
+            </div>
+            <button class="btn primary" type="submit" id="plan-save">Switch plan</button>
+          </div>
+          <div class="msg" id="plan-msg" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <!-- Payment method -->
+      <section class="block" id="payment" aria-labelledby="pay-h">
+        <div class="block-head">
+          <h2 id="pay-h">Payment method</h2>
+          <span class="meta">Charged on the 3rd of each month</span>
+        </div>
+        <div class="card-row">
+          <span class="card-chip" id="card-chip" aria-hidden="true">VISA</span>
+          <div class="card-info">
+            <strong id="card-label">Visa ending 4242</strong>
+            <span id="card-exp">Expires 08/27 · billing email accounts@northfold.studio</span>
+          </div>
+          <button class="btn" type="button" id="card-toggle" aria-expanded="false" aria-controls="card-form">Replace card</button>
+        </div>
+        <div class="msg" id="card-msg" role="status" aria-live="polite"></div>
+
+        <form class="cardform" id="card-form" novalidate hidden>
+          <p class="sim-note">Prototype form: nothing is charged or stored. Try 4242 4242 4242 4242 with any future expiry.</p>
+          <div class="err-summary" id="card-summary" tabindex="-1" hidden>
+            <h3>Fix <span id="card-err-count">these</span> to save the card</h3>
+            <ul id="card-err-list"></ul>
+          </div>
+          <div class="field">
+            <label for="cc-name">Name on card</label>
+            <input id="cc-name" name="cc-name" autocomplete="cc-name" aria-describedby="cc-name-err">
+            <p class="field-err" id="cc-name-err" hidden></p>
+          </div>
+          <div class="field">
+            <label for="cc-number">Card number</label>
+            <input id="cc-number" name="cc-number" class="mono" autocomplete="cc-number" inputmode="numeric" aria-describedby="cc-number-err">
+            <p class="field-err" id="cc-number-err" hidden></p>
+          </div>
+          <div class="grid3">
+            <div class="field">
+              <label for="cc-exp">Expiry (MM/YY)</label>
+              <input id="cc-exp" name="cc-exp" class="mono" autocomplete="cc-exp" inputmode="numeric" placeholder="MM/YY" aria-describedby="cc-exp-err">
+              <p class="field-err" id="cc-exp-err" hidden></p>
+            </div>
+            <div class="field">
+              <label for="cc-csc">Security code</label>
+              <input id="cc-csc" name="cc-csc" class="mono" autocomplete="cc-csc" inputmode="numeric" aria-describedby="cc-csc-hint cc-csc-err">
+              <p class="hint" id="cc-csc-hint">3 digits on the back</p>
+              <p class="field-err" id="cc-csc-err" hidden></p>
+            </div>
+            <div class="field">
+              <label for="cc-zip">Postcode / ZIP</label>
+              <input id="cc-zip" name="cc-zip" class="mono" autocomplete="postal-code" aria-describedby="cc-zip-err">
+              <p class="field-err" id="cc-zip-err" hidden></p>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn primary" type="submit" id="card-save">Save card</button>
+            <button class="btn" type="button" id="card-cancel">Cancel</button>
+          </div>
+          <div class="msg" id="card-form-msg" role="alert"></div>
+        </form>
+      </section>
+
+      <!-- Invoices -->
+      <section class="block" id="invoices" aria-labelledby="inv-h">
+        <div class="block-head">
+          <h2 id="inv-h">Invoices</h2>
+          <span class="meta">Receipts go to accounts@northfold.studio</span>
+        </div>
+        <table>
+          <caption class="sr-only">Past Ledgerly invoices, newest first</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Invoice</th><th scope="col">Description</th><th scope="col" class="r">Amount</th><th scope="col">Status</th><th scope="col" class="r"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="inv-body"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+</div>
+
+<details class="proto" id="proto">
+  <summary>Prototype: billing responses</summary>
+  <div class="pbody">
+    <p>Choose how the simulated billing service answers the next seat change, plan switch, card save or retry.</p>
+    <label><input type="radio" name="sim" value="ok" checked> Approved</label>
+    <label><input type="radio" name="sim" value="declined"> Card declined</label>
+    <label><input type="radio" name="sim" value="timeout"> No response (resolves later)</label>
+  </div>
+</details>
+
+<script>
+(function(){
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const money = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
+const fmt = n => money.format(Math.round(n*100)/100);
+const dateFmt = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+const fdate = iso => dateFmt.format(new Date(iso+"T00:00:00Z"));
+
+// Billing period 3 Dec 2026 – 3 Jan 2027 (31 days); today 9 Dec 2026 → 25 days remain.
+const PERIOD_DAYS = 31, DAYS_LEFT = 25, FACTOR = DAYS_LEFT/PERIOD_DAYS;
+const RENEWAL = "3 Jan 2027";
+const PLANS = {
+  starter:{name:"Starter",rate:6,max:5,invoices:"50 / month",portal:"Basic, Ledgerly branding",recurring:"—",entities:"1",support:"Email"},
+  studio:{name:"Studio",rate:12,max:30,invoices:"Unlimited",portal:"Your branding",recurring:"Yes",entities:"1",support:"Email, 1 business day"},
+  agency:{name:"Agency",rate:20,max:null,invoices:"Unlimited",portal:"Your branding + custom domain",recurring:"Yes",entities:"Up to 5",support:"Priority, same day"}
+};
+const ORDER = ["starter","studio","agency"];
+const state = {
+  plan:"studio", seats:16, assigned:14, pendingSeats:null, pendingPlan:null,
+  card:{brand:"Visa",last4:"4242",exp:"08/27"},
+  busy:false
+};
+const invoices = [
+  {id:"INV-2026-0012",date:"2026-12-03",desc:"Studio · 16 seats · Dec",amount:192,status:"failed"},
+  {id:"INV-2026-0011",date:"2026-11-03",desc:"Studio · 16 seats · Nov",amount:192,status:"paid"},
+  {id:"INV-2026-0010",date:"2026-10-03",desc:"Studio · 16 seats · Oct",amount:192,status:"paid"},
+  {id:"INV-2026-0009",date:"2026-09-18",desc:"Seat change +2, prorated (15 days)",amount:11.61,status:"paid"},
+  {id:"INV-2026-0008",date:"2026-09-03",desc:"Studio · 14 seats · Sep",amount:168,status:"paid"},
+  {id:"INV-2026-0007",date:"2026-08-03",desc:"Studio · 14 seats · Aug",amount:168,status:"paid"},
+  {id:"INV-2026-0006",date:"2026-07-03",desc:"Studio · 14 seats · Jul",amount:168,status:"paid"},
+  {id:"INV-2026-0005",date:"2026-06-03",desc:"Studio · 12 seats · Jun",amount:144,status:"paid"}
+];
+let invSeq = 13;
+
+function simulate(){
+  const mode = (document.querySelector('input[name="sim"]:checked')||{}).value || "ok";
+  return new Promise(res => setTimeout(() => res(mode), 900));
+}
+function cardText(){ return state.card.brand+" •••• "+state.card.last4; }
+function show(el, cls, html){ el.className = "msg show "+cls; el.innerHTML = html; }
+function hide(el){ el.className = "msg"; el.innerHTML = ""; }
+function busy(btn, on, label){
+  if(on){ btn.dataset.label = btn.textContent; btn.textContent = label; btn.setAttribute("aria-busy","true"); btn.disabled = true; }
+  else { btn.textContent = btn.dataset.label || btn.textContent; btn.removeAttribute("aria-busy"); btn.disabled = false; }
+}
+function addInvoice(desc, amount){
+  const id = "INV-2026-"+String(invSeq++).padStart(4,"0");
+  invoices.unshift({id, date:"2026-12-09", desc, amount, status:"paid"});
+  renderInvoices();
+  return id;
+}
+
+/* ---------- plan summary + seats ---------- */
+const seatInput = $("#seat-input");
+function rate(){ return PLANS[state.plan].rate; }
+function renderSummary(){
+  const p = PLANS[state.plan];
+  $("#plan-name").textContent = p.name;
+  $("#plan-rate").textContent = "$"+p.rate;
+  $("#plan-total").textContent = fmt(p.rate*state.seats);
+  $("#plan-total-note").textContent = "per month for "+state.seats+" seats";
+  $("#used-count").textContent = state.assigned;
+  $("#seat-count").textContent = state.seats;
+  $("#legend-seats").textContent = state.seats;
+  const pend = $("#pending");
+  const parts = [];
+  if(state.pendingSeats !== null) parts.push("Seats drop to "+state.pendingSeats+" on "+RENEWAL+" (you keep "+state.seats+" until then).");
+  if(state.pendingPlan) parts.push("Plan changes to "+PLANS[state.pendingPlan].name+" on "+RENEWAL+".");
+  if(parts.length){
+    pend.hidden = false;
+    pend.innerHTML = "<span>"+parts.join(" ")+"</span><button class='btn link' type='button' id='undo-pending'>Cancel scheduled change</button>";
+    $("#undo-pending").onclick = () => {
+      state.pendingSeats = null; state.pendingPlan = null;
+      renderAll();
+      show($("#seat-msg"),"ok","Scheduled change cancelled. You stay on "+PLANS[state.plan].name+" with "+state.seats+" seats.");
+      $("#seat-save").focus();
+    };
+  } else { pend.hidden = true; pend.innerHTML = ""; }
+}
+function target(){ const v = parseInt(seatInput.value,10); return isNaN(v) ? null : v; }
+function renderTally(){
+  const t = target();
+  const base = state.seats, used = state.assigned;
+  const valid = t !== null && t >= 1;
+  const total = valid ? Math.max(base, t) : base;
+  const tally = $("#tally");
+  tally.classList.toggle("wide", total > 16);
+  tally.innerHTML = "";
+  for(let i=0;i<total;i++){
+    const c = document.createElement("span");
+    c.className = "cell";
+    if(i < used) c.classList.add("used");
+    if(valid && i >= base && i < t) c.classList.add("add");
+    if(valid && t < base && i >= t && i < base) c.classList.add("remove");
+    tally.appendChild(c);
+  }
+  $("#lg-add").hidden = !(valid && t > base);
+  $("#lg-rem").hidden = !(valid && t < base);
+  tally.setAttribute("aria-label", used+" of "+base+" seats used"+(valid && t!==base ? ", previewing "+t+" seats" : ""));
+}
+function seatProblem(t){
+  const p = PLANS[state.plan];
+  if(t === null || t < 1) return "Enter a whole number of seats.";
+  if(t < state.assigned) return state.assigned+" members are assigned seats. Remove "+(state.assigned-t)+" member"+(state.assigned-t>1?"s":"")+" first, or choose at least "+state.assigned+" seats.";
+  if(p.max && t > p.max) return p.name+" allows up to "+p.max+" seats. For more, switch to Agency below.";
+  return null;
+}
+function renderQuote(){
+  const t = target(), q = $("#seat-quote"), r = rate();
+  q.className = "quote";
+  const prob = seatProblem(t);
+  if(prob){ q.textContent = "Fix the seat count to see the cost."; return; }
+  if(t === state.seats){ q.textContent = "No change. You pay "+fmt(r*state.seats)+" a month for "+state.seats+" seats."; return; }
+  const d = t - state.seats;
+  if(d > 0){
+    q.classList.add("up");
+    q.innerHTML = "<strong>"+fmt(d*r*FACTOR)+" today</strong> for "+d+" added seat"+(d>1?"s":"")+", prorated for the "+DAYS_LEFT+" days left. Then <strong>"+fmt(t*r)+"/month</strong> from "+RENEWAL+".";
+  } else {
+    q.classList.add("down");
+    q.innerHTML = "No refund for this period. From "+RENEWAL+" you pay <strong>"+fmt(t*r)+"/month</strong> for "+t+" seats ("+fmt(-d*r)+" less).";
+  }
+}
+function clearSeatErr(){ $("#seat-err").hidden = true; $("#stepper").classList.remove("invalid"); seatInput.removeAttribute("aria-invalid"); }
+function onSeatChange(){ clearSeatErr(); hide($("#seat-msg")); renderTally(); renderQuote(); }
+seatInput.addEventListener("input", onSeatChange);
+$("#seat-dec").onclick = () => { const t = target() ?? state.seats; seatInput.value = Math.max(1, t-1); onSeatChange(); };
+$("#seat-inc").onclick = () => { const t = target() ?? state.seats; seatInput.value = t+1; onSeatChange(); };
+
+$("#seat-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(state.busy) return;
+  const t = target(), msg = $("#seat-msg"), btn = $("#seat-save");
+  const prob = seatProblem(t);
+  if(prob){
+    const err = $("#seat-err");
+    err.innerHTML = prob.replace("switch to Agency below", "<a href='#change'>switch to Agency below</a>");
+    err.hidden = false; $("#stepper").classList.add("invalid"); seatInput.setAttribute("aria-invalid","true");
+    seatInput.focus(); return;
+  }
+  if(t === state.seats && state.pendingSeats === null){ show(msg,"ok","Nothing to update: you already have "+t+" seats."); return; }
+  const from = state.seats, d = t - from, r = rate(), charge = d>0 ? d*r*FACTOR : 0;
+  state.busy = true; busy(btn,true,"Updating…");
+  seatInput.disabled = true;
+  hide(msg);
+  const result = await simulate();
+  const apply = (prefix) => {
+    if(t === from){ state.pendingSeats = null; show(msg,"ok",prefix+"Scheduled seat change cancelled. You keep "+from+" seats."); }
+    else if(d > 0){
+      state.seats = t; state.pendingSeats = null;
+      const id = addInvoice("Seat change +"+d+", prorated ("+DAYS_LEFT+" days)", charge);
+      show(msg,"ok",prefix+"Seats updated: "+from+" → "+t+". "+fmt(charge)+" charged to "+cardText()+" ("+id+"). New members can be invited now.");
+    } else {
+      state.pendingSeats = t;
+      show(msg,"ok",prefix+"Seats will drop from "+from+" to "+t+" on "+RENEWAL+". Nothing is charged today.");
+    }
+    seatInput.value = state.seats;
+    renderAll();
+  };
+  if(result === "ok") apply("");
+  else if(result === "declined"){
+    show(msg,"err","<strong>Seats not changed.</strong> "+cardText()+" was declined for "+fmt(charge)+". <a href='#payment' data-open-card>Use a different card</a>, then try again. Your "+t+"-seat selection is kept.");
+  } else {
+    show(msg,"wait","<strong>No response from billing yet.</strong> Checking whether the change went through, so please don’t resubmit…");
+    await new Promise(r2 => setTimeout(r2, 1800));
+    apply("Confirmed after a delay, charged once. ");
+  }
+  seatInput.disabled = false; busy(btn,false); state.busy = false;
+});
+
+/* ---------- usage bars ---------- */
+function bars(el, vals){ const m = Math.max(...vals); el.innerHTML = vals.map(v => "<span style='height:"+Math.max(4,v/m*100)+"%'></span>").join(""); }
+bars($("#bars-inv"),[18,14,3,2,21,16,12]);
+bars($("#bars-por"),[74,66,19,11,92,81,69]);
+
+/* ---------- plan comparison ---------- */
+function renderPlans(){
+  const wrap = $("#plans"), sel = (document.querySelector('input[name="plan"]:checked')||{}).value;
+  wrap.innerHTML = "";
+  ORDER.forEach(key => {
+    const p = PLANS[key], current = key === state.plan;
+    const tooMany = p.max && state.assigned > p.max;
+    const lab = document.createElement("label");
+    lab.className = "plan-opt"+(tooMany ? " unavailable" : "");
+    const reasonId = "reason-"+key;
+    lab.innerHTML =
+      "<input type='radio' name='plan' value='"+key+"'"+(tooMany?" disabled aria-describedby='"+reasonId+"'":"")+((sel ? sel===key : current)?" checked":"")+">"+
+      "<span class='po-name'>"+p.name+(current?"<span class='po-tag'>Current</span>":"")+(state.pendingPlan===key?"<span class='po-tag'>From 3 Jan</span>":"")+"</span>"+
+      "<span class='po-price'>$"+p.rate+" <small>per seat / month</small></span>"+
+      "<span class='po-est'>"+(tooMany ? "—" : fmt(p.rate*state.seats)+" / month for "+state.seats+" seats")+"</span>"+
+      (tooMany ? "<span class='po-reason' id='"+reasonId+"'>Not available: "+state.assigned+" members are assigned and Starter allows "+p.max+".</span>" : "")+
+      "<ul>"+
+        "<li"+(tooMany?" class='limit'":"")+"><span>Seats</span><span>"+(p.max ? "Up to "+p.max : "No limit")+"</span></li>"+
+        "<li"+(key==="starter"?" class='limit'":"")+"><span>Invoices</span><span>"+p.invoices+"</span></li>"+
+        "<li><span>Client portal</span><span>"+p.portal+"</span></li>"+
+        "<li><span>Recurring invoices</span><span>"+p.recurring+"</span></li>"+
+        "<li><span>Billing entities</span><span>"+p.entities+"</span></li>"+
+        "<li><span>Support</span><span>"+p.support+"</span></li>"+
+      "</ul>";
+    wrap.appendChild(lab);
+  });
+  wrap.querySelectorAll('input[name="plan"]').forEach(i => i.addEventListener("change", () => { hide($("#plan-msg")); renderProration(); }));
+  renderProration();
+}
+function renderProration(){
+  const sel = (document.querySelector('input[name="plan"]:checked')||{}).value;
+  const box = $("#proration");
+  if(!sel || sel === state.plan && !state.pendingPlan){ box.hidden = true; return; }
+  const from = PLANS[state.plan], to = PLANS[sel], n = state.seats;
+  box.hidden = false;
+  if(sel === state.plan){
+    $("#pro-main").innerHTML = "Stay on <strong>"+to.name+"</strong> and cancel the scheduled switch to "+PLANS[state.pendingPlan].name+".";
+    $("#pro-calc").textContent = "Nothing is charged.";
+    $("#plan-save").textContent = "Keep "+to.name;
+    return;
+  }
+  if(to.rate > from.rate){
+    const today = n*(to.rate-from.rate)*FACTOR;
+    $("#pro-main").innerHTML = "Switching to <strong>"+to.name+"</strong> starts now. <strong>"+fmt(today)+"</strong> is charged today to "+cardText()+", then <strong>"+fmt(n*to.rate)+"/month</strong> from "+RENEWAL+".";
+    $("#pro-calc").textContent = "Proration: "+n+" seats × $"+(to.rate-from.rate)+" difference × "+DAYS_LEFT+"/"+PERIOD_DAYS+" days left in this period.";
+  } else {
+    $("#pro-main").innerHTML = "Switching to <strong>"+to.name+"</strong> takes effect on "+RENEWAL+". You keep "+from.name+" features until then; nothing is charged today. Then <strong>"+fmt(n*to.rate)+"/month</strong>.";
+    $("#pro-calc").textContent = "No partial refunds for the current period.";
+  }
+  $("#plan-save").textContent = "Switch to "+to.name;
+}
+$("#plan-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(state.busy) return;
+  const sel = (document.querySelector('input[name="plan"]:checked')||{}).value;
+  if(!sel) return;
+  const msg = $("#plan-msg"), btn = $("#plan-save");
+  const from = PLANS[state.plan], to = PLANS[sel], n = state.seats;
+  if(sel === state.plan){ state.pendingPlan = null; renderAll(); show(msg,"ok","You’ll stay on "+to.name+". The scheduled switch is cancelled."); return; }
+  const upgrade = to.rate > from.rate, today = upgrade ? n*(to.rate-from.rate)*FACTOR : 0;
+  state.busy = true; busy(btn,true,"Switching…"); hide(msg);
+  const result = await simulate();
+  const apply = prefix => {
+    if(upgrade){
+      state.plan = sel; state.pendingPlan = null;
+      const id = addInvoice("Upgrade to "+to.name+", prorated ("+DAYS_LEFT+" days)", today);
+      show(msg,"ok",prefix+"You’re on "+to.name+" now. "+fmt(today)+" charged to "+cardText()+" ("+id+").");
+    } else {
+      state.pendingPlan = sel;
+      show(msg,"ok",prefix+"Switch to "+to.name+" scheduled for "+RENEWAL+". You keep "+from.name+" until then.");
+    }
+    renderAll();
+  };
+  if(result === "ok" || (!upgrade && result === "declined")) apply("");
+  else if(result === "declined"){
+    show(msg,"err","<strong>Still on "+from.name+".</strong> "+cardText()+" was declined for "+fmt(today)+". <a href='#payment' data-open-card>Use a different card</a> and try again.");
+  } else {
+    show(msg,"wait","<strong>No response from billing yet.</strong> Checking whether the switch went through, so please don’t resubmit…");
+    await new Promise(r2 => setTimeout(r2, 1800));
+    apply("Confirmed after a delay, charged once. ");
+  }
+  busy(btn,false); if(!$("#proration").hidden) renderProration(); state.busy = false;
+});
+
+/* ---------- payment card ---------- */
+const cardForm = $("#card-form"), toggle = $("#card-toggle");
+function openCard(focus){
+  cardForm.hidden = false; toggle.setAttribute("aria-expanded","true");
+  if(focus) $("#cc-name").focus();
+}
+function closeCard(){
+  cardForm.hidden = true; toggle.setAttribute("aria-expanded","false"); toggle.focus();
+}
+toggle.onclick = () => cardForm.hidden ? openCard(true) : closeCard();
+$("#card-cancel").onclick = closeCard;
+cardForm.addEventListener("keydown", e => { if(e.key === "Escape"){ closeCard(); } });
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-open-card]");
+  if(!a) return;
+  e.preventDefault();
+  $("#payment").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
+  openCard(true);
+});
+$("#cc-number").addEventListener("input", e => {
+  const el = e.target, digits = el.value.replace(/\D/g,"").slice(0,19);
+  const pretty = digits.replace(/(.{4})/g,"$1 ").trim();
+  if(pretty !== el.value) el.value = pretty;
+});
+$("#cc-exp").addEventListener("input", e => {
+  const el = e.target; if(e.inputType && e.inputType.startsWith("delete")) return;
+  const d = el.value.replace(/\D/g,"").slice(0,4);
+  el.value = d.length > 2 ? d.slice(0,2)+"/"+d.slice(2) : d;
+});
+function luhn(num){ let s=0, alt=false; for(let i=num.length-1;i>=0;i--){ let n=+num[i]; if(alt){ n*=2; if(n>9) n-=9; } s+=n; alt=!alt; } return s%10===0; }
+function brandOf(num){ if(/^4/.test(num)) return "Visa"; if(/^(5[1-5]|2[2-7])/.test(num)) return "Mastercard"; if(/^3[47]/.test(num)) return "Amex"; return "Card"; }
+const FIELDS = ["cc-name","cc-number","cc-exp","cc-csc","cc-zip"];
+function validateCard(){
+  const v = id => $("#"+id).value.trim(), errs = {};
+  if(!v("cc-name")) errs["cc-name"] = "Enter the name as it appears on the card.";
+  const num = v("cc-number").replace(/\D/g,"");
+  if(!num) errs["cc-number"] = "Enter the card number.";
+  else if(num.length < 13 || !luhn(num)) errs["cc-number"] = "This card number isn’t valid. Check for a missing or swapped digit.";
+  const m = v("cc-exp").match(/^(\d{1,2})\s*\/\s*(\d{2}|\d{4})$/);
+  if(!v("cc-exp")) errs["cc-exp"] = "Enter the expiry date.";
+  else if(!m || +m[1] < 1 || +m[1] > 12) errs["cc-exp"] = "Use MM/YY, for example 05/29.";
+  else { const yy = m[2].length===4 ? +m[2] : 2000 + +m[2]; if(yy < 2026 || (yy === 2026 && +m[1] < 12)) errs["cc-exp"] = "This card has expired."; }
+  const csc = v("cc-csc"), amex = brandOf(num) === "Amex";
+  if(!csc) errs["cc-csc"] = "Enter the security code.";
+  else if(!(amex ? /^\d{4}$/ : /^\d{3}$/).test(csc)) errs["cc-csc"] = amex ? "Amex codes are 4 digits." : "Enter the 3 digits on the back.";
+  if(!v("cc-zip")) errs["cc-zip"] = "Enter the billing postcode or ZIP.";
+  return errs;
+}
+function paintErrors(errs){
+  FIELDS.forEach(id => {
+    const inp = $("#"+id), pe = $("#"+id+"-err");
+    if(errs[id]){ inp.setAttribute("aria-invalid","true"); pe.textContent = errs[id]; pe.hidden = false; }
+    else { inp.removeAttribute("aria-invalid"); pe.hidden = true; pe.textContent = ""; }
+  });
+  const keys = Object.keys(errs), sum = $("#card-summary");
+  if(!keys.length){ sum.hidden = true; return; }
+  $("#card-err-count").textContent = keys.length === 1 ? "1 thing" : keys.length+" things";
+  $("#card-err-list").innerHTML = keys.map(k => "<li><a href='#"+k+"'>"+errs[k]+"</a></li>").join("");
+  sum.hidden = false;
+  sum.querySelectorAll("a").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); $(a.getAttribute("href")).focus(); }));
+}
+FIELDS.forEach(id => $("#"+id).addEventListener("input", () => {
+  const inp = $("#"+id);
+  if(inp.getAttribute("aria-invalid") === "true"){
+    const errs = validateCard();
+    if(!errs[id]){ inp.removeAttribute("aria-invalid"); $("#"+id+"-err").hidden = true;
+      const li = [...$("#card-err-list").querySelectorAll("a")].find(a => a.getAttribute("href") === "#"+id);
+      if(li) li.parentElement.remove();
+      if(!$("#card-err-list").children.length) $("#card-summary").hidden = true;
+    }
+  }
+}));
+cardForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  if(state.busy) return;
+  const fm = $("#card-form-msg"); hide(fm);
+  const errs = validateCard(); paintErrors(errs);
+  if(Object.keys(errs).length){ $("#card-summary").focus(); return; }
+  const num = $("#cc-number").value.replace(/\D/g,""), exp = $("#cc-exp").value.replace(/\s/g,"");
+  const [mm, yy] = exp.split("/"), expNorm = mm.padStart(2,"0")+"/"+yy.slice(-2);
+  const btn = $("#card-save"); state.busy = true; busy(btn,true,"Saving…");
+  const result = await simulate();
+  const apply = prefix => {
+    const old = cardText();
+    state.card = {brand:brandOf(num), last4:num.slice(-4), exp:expNorm};
+    renderCard();
+    cardForm.reset(); paintErrors({});
+    closeCard();
+    const hasFailed = invoices.some(i => i.status === "failed");
+    show($("#card-msg"),"ok",prefix+"Card saved: "+cardText()+", expires "+expNorm+". It replaces "+old+" for future charges."+(hasFailed ? " The failed 3 Dec payment hasn’t been retried yet: <button class='btn link' type='button' data-retry='INV-2026-0012'>retry it with this card</button>." : ""));
+  };
+  if(result === "ok") apply("");
+  else if(result === "declined"){
+    show(fm,"err","<strong>The bank declined this card.</strong> Nothing was saved, and "+cardText()+" is still on file. Check the details or try another card.");
+  } else {
+    show(fm,"wait","<strong>No response from the card processor yet.</strong> Checking, so please don’t resubmit…");
+    await new Promise(r2 => setTimeout(r2, 1800));
+    hide(fm); apply("Confirmed after a delay. ");
+  }
+  busy(btn,false); state.busy = false;
+});
+function renderCard(){
+  const c = state.card, chip = $("#card-chip");
+  chip.textContent = c.brand === "Visa" ? "VISA" : c.brand === "Mastercard" ? "MC" : c.brand === "Amex" ? "AMEX" : "CARD";
+  chip.className = "card-chip"+(c.brand==="Mastercard"?" mc":c.brand==="Amex"?" amex":"");
+  $("#card-label").textContent = c.brand+" ending "+c.last4;
+  $("#card-exp").textContent = "Expires "+c.exp+" · billing email accounts@northfold.studio";
+}
+
+/* ---------- invoices ---------- */
+const rowMsgs = {};
+function renderInvoices(){
+  const body = $("#inv-body");
+  body.innerHTML = invoices.map(inv => {
+    const st = inv.status, label = st === "failed" ? "Payment failed" : st === "pending" ? "Retrying…" : "Paid";
+    const m = rowMsgs[inv.id];
+    return "<tr class='"+(st==="failed"?"failed":"")+"'>"+
+      "<td data-label='Date'>"+fdate(inv.date)+"</td>"+
+      "<td data-label='Invoice' class='mono'>"+inv.id+"</td>"+
+      "<td data-label='Description'>"+inv.desc+"</td>"+
+      "<td data-label='Amount' class='r num'>"+fmt(inv.amount)+"</td>"+
+      "<td data-label='Status'><span class='status "+st+"'>"+label+"</span>"+(m?"<div class='row-msg "+m.cls+"' role='status'>"+m.text+"</div>":"")+"</td>"+
+      "<td class='r actions-cell'><div class='row-actions'>"+
+        (st==="failed" ? "<button class='btn primary' type='button' data-retry='"+inv.id+"' aria-label='Retry payment for "+inv.id+", "+fmt(inv.amount)+"'>Retry payment</button>" : "")+
+        "<button class='btn' type='button' data-dl='"+inv.id+"' aria-label='Download "+inv.id+"'"+(st==="pending"?" disabled":"")+">Download</button>"+
+      "</div></td></tr>";
+  }).join("");
+}
+document.addEventListener("click", async e => {
+  const dl = e.target.closest("[data-dl]");
+  if(dl){
+    const inv = invoices.find(i => i.id === dl.dataset.dl);
+    const text = ["Ledgerly invoice "+inv.id,"Billed to: Northfold Studio","Date: "+fdate(inv.date),"Item: "+inv.desc,"Amount: "+fmt(inv.amount)+" USD (excl. tax)","Status: "+(inv.status==="paid"?"Paid":"Unpaid")].join("\n");
+    const url = URL.createObjectURL(new Blob([text],{type:"text/plain"}));
+    const a = document.createElement("a"); a.href = url; a.download = inv.id+".txt"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return;
+  }
+  const rt = e.target.closest("[data-retry]");
+  if(!rt || state.busy) return;
+  const inv = invoices.find(i => i.id === rt.dataset.retry);
+  if(!inv || inv.status !== "failed") return;
+  const fromBanner = !!rt.closest("#banner");
+  const bannerMsg = $("#banner-msg");
+  state.busy = true;
+  inv.status = "pending"; delete rowMsgs[inv.id]; renderInvoices();
+  const bBtn = $("#banner [data-retry]"); if(bBtn) busy(bBtn,true,"Retrying…");
+  bannerMsg.className = "row-msg wait"; bannerMsg.textContent = "Charging "+fmt(inv.amount)+" to "+cardText()+"…";
+  const result = await simulate();
+  const paid = prefix => {
+    inv.status = "paid";
+    rowMsgs[inv.id] = {cls:"ok", text:prefix+"Paid with "+cardText()};
+    renderInvoices();
+    const b = $("#banner");
+    b.classList.add("ok");
+    b.querySelector(".mark").textContent = "✓";
+    $("#banner-text").innerHTML = "<strong>Payment received.</strong> "+fmt(inv.amount)+" for "+inv.id+" was charged to "+cardText()+". "+prefix+"Your account is up to date.";
+    $("#banner-actions").remove();
+    bannerMsg.textContent = "";
+    if(!fromBanner){ const d = document.querySelector("[data-dl='"+inv.id+"']"); if(d) d.focus(); }
+    else b.setAttribute("tabindex","-1"), b.focus();
+  };
+  if(result === "ok") paid("");
+  else if(result === "declined"){
+    inv.status = "failed";
+    rowMsgs[inv.id] = {cls:"err", text:"Declined again. Update the card, then retry."};
+    renderInvoices();
+    if(bBtn) busy(bBtn,false);
+    bannerMsg.className = "row-msg err";
+    bannerMsg.innerHTML = "Retry failed: "+cardText()+" was declined again. <a href='#payment' data-open-card>Use a different card</a>, then retry.";
+    const again = fromBanner ? bBtn : document.querySelector("tr.failed [data-retry]"); if(again) again.focus();
+  } else {
+    rowMsgs[inv.id] = {cls:"wait", text:"No response yet. Checking before any second charge…"};
+    renderInvoices();
+    bannerMsg.className = "row-msg wait"; bannerMsg.textContent = "No response from the card processor yet. Checking whether the charge went through, so please don’t retry…";
+    await new Promise(r2 => setTimeout(r2, 1800));
+    paid("Confirmed after a delay, charged once. ");
+  }
+  state.busy = false;
+});
+
+function renderAll(){ renderSummary(); renderTally(); renderQuote(); renderPlans(); }
+renderAll(); renderCard(); renderInvoices();
+})();
+</script>
+</body>
+</html>

@@ -4,9 +4,9 @@ UI Fieldwork is one portable [Agent Skill](https://agentskills.io/specification)
 
 Use it for a single control, a complete flow, or a redesign. The same workflow applies to web and native products. Component catalogs and design references are optional. Your project and your brief determine the stack, visual direction, and patterns.
 
-**Status:** Early preview. Install from npm, a local checkout, or a tarball. The Codex hook is optional.
+**Status:** Early preview. Install from npm, a local checkout, or a tarball. The Codex and Claude Code hooks are optional.
 
-[Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Updates](#check-versions-and-update) · [Other install methods](#other-ways-to-install) · [Workflow](#how-the-skill-works) · [What’s new](#whats-new-in-017) · [Codex hook](#optional-codex-verification-hook)
+[Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Updates](#check-versions-and-update) · [Other install methods](#other-ways-to-install) · [Workflow](#how-the-skill-works) · [What’s new](#whats-new-in-018) · [Hooks](#optional-hooks)
 
 ## Quick start
 
@@ -117,14 +117,14 @@ Copy the entire [`skills/ui-fieldwork/`](https://github.com/sungphan/ui-fieldwor
 Run `npm pack` in the UI Fieldwork checkout. Then run this from the target project, substituting the absolute path to the tarball. Append `install <target> --global` or `install <target> --project` to bypass the menu.
 
 ```sh
-npm exec --package="/absolute/path/ui-fieldwork-0.1.7.tgz" -- ui-fieldwork
+npm exec --package="/absolute/path/ui-fieldwork-0.1.8.tgz" -- ui-fieldwork
 ```
 
 ## How the skill works
 
 1. Identify the user’s task, the current interface and the required outcome.
-2. Choose a design direction grounded in the brief, content and existing components.
-3. Build the flow with its relevant loading, empty, error and recovery states.
+2. For new screens and open redesigns, fix the look as a picture first: mockups or references from you, an image or design tool the agent has, or quick HTML variants. You pick a direction; the agent turns it into a build spec and records the system in `DESIGN.md`.
+3. Build the flow with its relevant loading, empty, error and recovery states, comparing the render with the chosen image.
 4. Exercise the changed experience at runtime and report what was checked.
 
 Apply the guidance that fits the task: keyboard and focus behavior, responsive layouts, clear copy, navigation state, tables, localized values or performance. Interrupted saves need truthful status and a safe retry path; drafts and pending results stay with their owner. Visual repairs need a before-and-after check. Verification notes belong in the assistant’s handoff.
@@ -132,23 +132,23 @@ Apply the guidance that fits the task: keyboard and focus behavior, responsive l
 Example requests:
 
 - **Explore:** “Propose two directions for this landing page based on the product and its audience. Keep this session at the design stage.”
+- **Design from a picture:** “Here are a screenshot of our settings page and two references. Generate four directions, two close to what we have and two different. After I pick one, write the spec and build it with our components.”
 - **Build:** “Implement the review queue with our existing components. Verify filtering, keyboard navigation and the return from record details.”
 - **Audit:** “Review this screen with dense content and a narrow viewport. Rank findings by their effect on the user’s task and explain how to retest.”
 
 Read the [complete skill instructions](https://github.com/sungphan/ui-fieldwork/blob/main/skills/ui-fieldwork/SKILL.md) for the workflow and interaction contracts.
 
-## What’s new in 0.1.7
+## What’s new in 0.1.8
 
-Version `0.1.7` adds task-specific interaction contracts to the standalone skill:
+Version `0.1.8` targets the weakest part of prompt-only UI generation: the look.
 
-- Navigation checks for copied URLs, reload and Back/Forward, with restored filters, focus and scroll context.
-- Keyboard and selection checks for composite widgets, nested overlays and changing option lists.
-- Data-table guidance for sorting, bulk-selection scope and focus after rows change, without requiring an interactive grid.
-- Locale-aware values that keep displayed dates, amounts and time zones separate from canonical data.
-- Performance checks tied to a real action and dataset, plus recovery when resources fail to load.
-- Server-validation errors mapped back to fields, with working error-summary links.
+- **Visual target.** For new screens and open redesigns, the skill fixes the direction as an image before writing code. It uses your mockups and references, an image or design tool the agent already has, or quick HTML variants. It offers close and divergent directions, turns your pick into a build spec with states the image cannot show, and compares the render with the image at the same viewport.
+- **`DESIGN.md`.** An existing `DESIGN.md` or token set is treated as binding. An approved new direction is recorded there so later screens and other design tools reuse it.
+- **Generated-UI defaults.** A short list of common tells (purple-blue gradients, gradient headline text, eyebrow labels everywhere, identical shadowed cards, `→` on every link and more) to avoid when the brief leaves the look open.
+- **`slop-check`.** A deterministic script that flags those tells in HTML, CSS and component files, usable from the command line or as a Claude Code `PostToolUse` hook.
+- **Claude Code Stop hook.** The pending-verification hook now works with Claude Code as well as Codex.
 
-Apply only the contracts relevant to the changed surface. The skill remains self-contained; no additional skill or framework is required.
+Version `0.1.7` added interaction contracts for navigation, composite widgets, data tables, localized values, performance and server-validation errors.
 
 ## Worked example: booking recovery
 
@@ -162,35 +162,54 @@ Apply only the contracts relevant to the changed surface. The skill remains self
 
 Download the [standalone booking demo](https://github.com/sungphan/ui-fieldwork/blob/main/docs/examples/booking.html) and open it in a browser. It simulates slot availability in the browser. The checks above verify the demo flow.
 
-## Optional Codex verification hook
+## Same brief, with and without the skill
 
-1. Install UI Fieldwork for Codex at the project root.
-2. Copy [the example](https://github.com/sungphan/ui-fieldwork/blob/main/examples/codex-hooks.json) to `.codex/hooks.json` or merge its Stop entry into your existing file.
-3. Review and trust the hook before use. [Codex Hooks](https://developers.openai.com/codex/hooks)
+One generated pair from the same onboarding-review brief. Baseline is on the left, UI Fieldwork on the right. The behavioral checks behind it, such as focus on open, failure and return, are in [onboarding-results.json](https://github.com/sungphan/ui-fieldwork/blob/main/docs/examples/onboarding-results.json). One pair is an illustration, not evidence of a general improvement.
 
-The example works when Codex starts at the project root. If you start it in a subdirectory, use the absolute script path in the hook entry:
+In this one-run-per-condition [visual comparison](https://github.com/sungphan/ui-fieldwork/blob/main/docs/examples/visual-eval/README.md), the 0.1.8 seed-library page looked stronger; the billing pages were roughly even. The image-first path was not exercised, because no image-generation tool was available.
 
-```json
-"command": "node \"/absolute/path/to/project/.agents/skills/ui-fieldwork/scripts/codex-stop.mjs\""
+![Desktop comparison of the baseline and UI Fieldwork onboarding review screens](https://raw.githubusercontent.com/sungphan/ui-fieldwork/main/docs/assets/eval-desktop.png)
+
+![Mobile comparison: the baseline keeps a squeezed table while UI Fieldwork switches to a card list with status and progress](https://raw.githubusercontent.com/sungphan/ui-fieldwork/main/docs/assets/eval-mobile.png)
+
+## Optional hooks
+
+Installing or updating the skill never enables hooks. Review a hook before trusting it.
+
+### Pending-verification Stop hook (Codex and Claude Code)
+
+When the assistant ends its handoff with a plain-text `UI verification: pending — …` line, the hook requests one continuation so it can try the outstanding check. Verification is performed by the agent using the project's tools.
+
+- **Codex:** copy [codex-hooks.json](https://github.com/sungphan/ui-fieldwork/blob/main/examples/codex-hooks.json) to `.codex/hooks.json` or merge its Stop entry. The example works when Codex starts at the project root; otherwise use the absolute script path. [Codex Hooks](https://developers.openai.com/codex/hooks)
+- **Claude Code:** merge the `Stop` entry from [claude-settings.json](https://github.com/sungphan/ui-fieldwork/blob/main/examples/claude-settings.json) into `.claude/settings.json`. It uses `${CLAUDE_PROJECT_DIR}`, so it works from any subdirectory. For a global install, point it at `~/.claude/skills/ui-fieldwork/scripts/stop-hook.mjs`. [Claude Code hooks](https://code.claude.com/docs/en/hooks)
+
+Existing Codex entries that call `scripts/codex-stop.mjs` keep working; that file now forwards to `stop-hook.mjs`.
+
+Use `pending` only for a runnable, in-scope check. Put it on the last line in plain text, outside quoted examples and code blocks. Use `partial` when some checks ran and a gap remains, or `unavailable` when a concrete blocker prevents the check. The continuation guard uses the `stop_hook_active` field both clients send. The hook reads the assistant's pending marker; it does not run UI tests, inspect screenshots or certify that a reported check passed.
+
+### Generated-UI defaults check (`slop-check`)
+
+Use the installed skill path for your agent. For a Claude Code project install:
+
+```sh
+node .claude/skills/ui-fieldwork/scripts/slop-check.mjs src/pages/landing.tsx src/styles/site.css
 ```
 
-When the assistant ends its handoff with a plain-text `UI verification: pending — …` line, the hook requests one continuation so it can try the outstanding check. Verification is performed by the agent using the project's tools. The hook is optional and specific to Codex.
+For a Codex project install, use `.agents/skills/ui-fieldwork/scripts/slop-check.mjs`.
 
-Use `pending` only for a runnable, in-scope check. Put it on the last line in plain text, outside quoted examples and code blocks. Use `partial` when some checks ran and a gap remains, or `unavailable` when a concrete blocker prevents the check. The continuation guard uses Codex's `stop_hook_active` field.
-
-Installing or updating the skill does not enable or trust the hook automatically. The hook reads the assistant's pending marker; it does not run UI tests, inspect screenshots or certify that a reported check passed.
+It exits with status 1 when it flags something. In Claude Code, the `PostToolUse` entry in [claude-settings.json](https://github.com/sungphan/ui-fieldwork/blob/main/examples/claude-settings.json) runs it after each `Write` or `Edit` of an HTML, CSS or component file and hands findings back to the agent as context. It never blocks the edit. The rules are deterministic pattern matches with no network access. They catch common defaults, not bad design; a hit can be a deliberate brand choice or meaningful product content.
 
 ## Troubleshooting
 
-- **Updating from UI Craft:** Previous previews used the `ui-craft` skill folder. Back it up outside the agent’s skill directories before installing `ui-fieldwork`. If you enabled the Codex hook, update the command to point to the new folder.
+- **Updating from UI Craft:** Previous previews used the `ui-craft` skill folder. Back it up outside the agent’s skill directories before installing `ui-fieldwork`. If you enabled a hook, update the command to point to the new folder.
 - **Skill missing:** Check for `ui-fieldwork/SKILL.md` under the target directory in the [agent table](#agent-compatibility). Open a fresh session at the project root and ask the agent to use `ui-fieldwork`.
 - **Linked source is missing:** Run `npx ui-fieldwork@latest status codex --project` with your agent and install scope. Restore the checkout at the reported source path or repoint the link.
 - **Update succeeded with a lock warning:** The new skill is installed and the previous copy is at the printed backup path. Remove the lock at the reported path once you confirm no updater is running.
-- **Install reports an existing folder:** Use the update command above. For legacy or modified copies, review the files before using `--replace-local`. To uninstall, remove the installed `ui-fieldwork` folder. If you enabled the Codex hook, remove its Stop entry as well.
+- **Install reports an existing folder:** Use the update command above. For legacy or modified copies, review the files before using `--replace-local`. To uninstall, remove the installed `ui-fieldwork` folder. If you enabled a hook, remove its entries as well.
 
 ## Verification and limits
 
-Automated tests cover installer targets, preservation of local edits, updates and the optional hook. Release checks install and update the packed tarball and compare the resulting files with its contents.
+Automated tests cover installer targets, preservation of local edits, updates, both Stop hook entry points and `slop-check`. Release checks install and update the packed tarball and compare the resulting files with its contents.
 
 Local Chrome checks exercise representative flows and deliberately seeded navigation, widget and date-handling failures. Historical comparisons cover a small number of generated interfaces. These checks do not establish a general quality improvement, accessibility conformance or field performance. Real screen-reader, IME and native-device behavior need separate testing.
 
@@ -198,6 +217,6 @@ The installer supports the directories listed above; live skill activation has n
 
 ## Development
 
-Run `npm test` to validate installer targets, updates and hooks, and `npm pack` to build the distributable. See the [MIT license](https://github.com/sungphan/ui-fieldwork/blob/main/LICENSE).
+Run `npm test` to validate installer targets, updates, hooks and `slop-check`, and `npm pack` to build the distributable. See the [MIT license](https://github.com/sungphan/ui-fieldwork/blob/main/LICENSE).
 
 For maintainer release instructions, see [Releasing](https://github.com/sungphan/ui-fieldwork/blob/main/docs/RELEASING.md).

@@ -6,7 +6,7 @@ Use it for a single control, a complete flow, or a redesign. The same workflow a
 
 **Status:** Early preview. Install from npm, a local checkout, or a tarball. The Codex and Claude Code hooks are optional.
 
-[Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Updates](#check-versions-and-update) · [Other install methods](#other-ways-to-install) · [Workflow](#how-the-skill-works) · [What’s new](#whats-new-in-018) · [Hooks](#optional-hooks)
+[Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Updates](#check-versions-and-update) · [Other install methods](#other-ways-to-install) · [Workflow](#how-the-skill-works) · [What’s new](#whats-new-in-0110) · [Hooks](#optional-hooks)
 
 ## Quick start
 
@@ -137,6 +137,10 @@ Example requests:
 - **Audit:** “Review this screen with dense content and a narrow viewport. Rank findings by their effect on the user’s task and explain how to retest.”
 
 Read the [complete skill instructions](https://github.com/sungphan/ui-fieldwork/blob/main/skills/ui-fieldwork/SKILL.md) for the workflow and interaction contracts.
+
+## What’s new in 0.1.10
+
+Version `0.1.10` republishes `0.1.9` so the README displays on npm. It has no functional changes.
 
 ## What’s new in 0.1.9
 

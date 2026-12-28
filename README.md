@@ -178,14 +178,14 @@ Installing or updating the skill never enables hooks. Review a hook before trust
 
 ### Pending-verification Stop hook (Codex and Claude Code)
 
-When the assistant ends its handoff with a plain-text `UI verification: pending — …` line, the hook requests one continuation so it can try the outstanding check. Verification is performed by the agent using the project's tools.
+When the last verification line in the assistant's handoff is a plain-text `UI verification: pending — …`, the hook requests one continuation so it can try the outstanding check. Verification is performed by the agent using the project's tools.
 
 - **Codex:** copy [codex-hooks.json](https://github.com/sungphan/ui-fieldwork/blob/main/examples/codex-hooks.json) to `.codex/hooks.json` or merge its Stop entry. The example works when Codex starts at the project root; otherwise use the absolute script path. [Codex Hooks](https://developers.openai.com/codex/hooks)
 - **Claude Code:** merge the `Stop` entry from [claude-settings.json](https://github.com/sungphan/ui-fieldwork/blob/main/examples/claude-settings.json) into `.claude/settings.json`. It uses `${CLAUDE_PROJECT_DIR}`, so it works from any subdirectory. For a global install, point it at `~/.claude/skills/ui-fieldwork/scripts/stop-hook.mjs`. [Claude Code hooks](https://code.claude.com/docs/en/hooks)
 
 Existing Codex entries that call `scripts/codex-stop.mjs` keep working; that file now forwards to `stop-hook.mjs`.
 
-Use `pending` only for a runnable, in-scope check. Put it on the last line in plain text, outside quoted examples and code blocks. Use `partial` when some checks ran and a gap remains, or `unavailable` when a concrete blocker prevents the check. The continuation guard uses the `stop_hook_active` field both clients send. The hook reads the assistant's pending marker; it does not run UI tests, inspect screenshots or certify that a reported check passed.
+Use `pending` only for a runnable, in-scope check. Put it on its own line in plain text, outside quoted examples and code blocks. Notes may follow it; if there are several `UI verification:` lines, the last one counts. Use `partial` when some checks ran and a gap remains, or `unavailable` when a concrete blocker prevents the check. The continuation guard uses the `stop_hook_active` field both clients send. The hook reads the assistant's pending marker; it does not run UI tests, inspect screenshots or certify that a reported check passed.
 
 ### Generated-UI defaults check (`slop-check`)
 

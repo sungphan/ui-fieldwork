@@ -2,9 +2,9 @@
 // Flags common generated-UI defaults in markup and styles. Deterministic, no network.
 // CLI:  node slop-check.mjs <file...>        exits 1 when anything is flagged
 // Hook: node slop-check.mjs --hook           reads a PostToolUse event on stdin, never blocks
-import { readFileSync, statSync } from 'node:fs';
-import { extname, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const EXTENSIONS = new Set([
   '.html', '.htm', '.css', '.scss', '.sass', '.less',
@@ -24,7 +24,9 @@ export const RULES = [
     id: 'purple-blue-gradient',
     message: 'Purple/indigo-to-blue gradient is a default look; choose colors from the brief.',
     test: text => {
-      const pattern = /(?:from-(?:purple|violet|indigo|fuchsia)-\d+[^"'`\n]{0,80}to-(?:blue|indigo|purple|violet|cyan|pink)-\d+)|(?:linear-gradient\([^)]*(?:#(?:6366f1|8b5cf6|7c3aed|a855f7|9333ea|4f46e5)|purple|violet|indigo)[^)]*\))/gi;
+      // The oklch branch covers hues 270-309 and skips low chroma, so tinted greys stay quiet.
+      // Lengths are bounded so malformed input cannot outlast the hook timeout.
+      const pattern = /(?:from-(?:purple|violet|indigo|fuchsia)-\d+[^"'`\n]{0,80}to-(?:blue|indigo|purple|violet|cyan|pink)-\d+)|(?:linear-gradient\([^)]{0,300}(?:#(?:6366f1|8b5cf6|7c3aed|a855f7|9333ea|4f46e5)|purple|violet|indigo)[^)]{0,300}\))|linear-gradient\((?:[^()]|\([^()]{0,80}\)){0,300}?oklch\(\s*[\d.]+%?\s+(?:0?\.[1-9]\d*|[3-9]\d%|100%)\s+(?:2[789]\d|30\d)(?:\.\d+)?(?:deg)?\s*[/)]/gi;
       return count(text, pattern) ? firstLine(text, pattern) : 0;
     },
   },
@@ -59,7 +61,8 @@ export const RULES = [
     id: 'arrow-links',
     message: 'An arrow appended to link or button text; use it only where it signals direction.',
     test: text => {
-      const pattern = /(?:→|&rarr;|&#8594;)\s*(?:<\/(?:a|button|Link|NavLink)>|<\/span>\s*<\/(?:a|button|Link)>)/g;
+      // Icon arrows count only after text, so icon-only next buttons stay quiet.
+      const pattern = /(?:→|&rarr;|&#8594;|(?<=[^\s>]\s*)<\w*ArrowRight(?:Icon)?\b[^>]*\/>)\s*(?:<\/(?:a|button|Button|Link|NavLink)>|<\/span>\s*<\/(?:a|button|Link)>)/g;
       return count(text, pattern) >= 2 ? firstLine(text, pattern) : 0;
     },
   },
@@ -101,9 +104,16 @@ export const RULES = [
     test: text => {
       const families = [...text.matchAll(/font-family:\s*([^;}{]+)/gi)].map(match => match[1].trim());
       const googleFonts = [...text.matchAll(/fonts\.googleapis\.com\/css2?\?family=([^"'&\s]+)/gi)].map(match => match[1]);
-      const all = [...families, ...googleFonts].filter(value => !/^(?:inherit|var\()/i.test(value));
+      // Skips variables that hold sizes or settings, and code fonts, which do not make a page less Inter-only.
+      const variables = [...text.matchAll(/(?<![\w-])--(?![\w-]{0,60}(?:size|weight|style|stretch|feature|variation|variant|leading|tracking|line-?height|spacing|smoothing|mono|code))[\w-]{0,60}?font[\w-]{0,60}:(?!\s*(?:[\d.]|(?:calc|clamp|min|max)\())\s*([^;}{]+)/gi)].map(match => match[1].trim());
+      const nextFonts = [...text.matchAll(/import\s+(?:\{([^}]+)\}|\w+)\s+from\s*['"]next\/font\/(?:google|local)['"]/g)]
+        .flatMap(match => (match[1] ?? 'local').split(',').map(name => name.trim()).filter(Boolean));
+      const inline = [...text.matchAll(/fontFamily:\s*(['"`])(.*?)\1/g)].map(match => match[2].trim());
+      const themes = [...text.matchAll(/fontFamily:\s*\{([^}]*)\}/g)]
+        .flatMap(match => [...match[1].matchAll(/[\w'"-]+\s*:\s*\[?\s*(['"`])(.*?)\1/g)].map(entry => entry[2].trim()));
+      const all = [...families, ...googleFonts, ...variables, ...nextFonts, ...inline, ...themes].filter(value => !/^(?:inherit|var\()/i.test(value));
       if (!all.length || !all.every(value => /^['"]?Inter\b/i.test(value))) return 0;
-      return firstLine(text, /font-family:\s*['"]?Inter|family=Inter/i);
+      return firstLine(text, /font-family:\s*['"]?Inter\b|family=Inter\b|(?<![\w-])--[\w-]{0,60}?font[\w-]{0,60}:\s*['"]?Inter\b|import\s+\{\s*Inter\b|fontFamily:\s*(?:['"`]{1,2}Inter\b|\{[^}]*?['"`]Inter\b)/i);
     },
   },
   {
@@ -168,7 +178,8 @@ function hook() {
   }));
 }
 
-const isMain = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+// Node resolves symlinks in import.meta.url but not in argv, and linked installs are supported.
+const isMain = existsSync(process.argv[1] ?? '') && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (isMain) {
   const args = process.argv.slice(2);
   if (args.includes('--hook')) {

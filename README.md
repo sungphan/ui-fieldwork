@@ -6,7 +6,7 @@ Use it for a single control, a complete flow, or a redesign. The same workflow a
 
 **Status:** Early preview. Install from npm, a local checkout, or a tarball. The Codex and Claude Code hooks are optional.
 
-[Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Updates](#check-versions-and-update) · [Other install methods](#other-ways-to-install) · [Workflow](#how-the-skill-works) · [What’s new](#whats-new-in-018) · [Hooks](#optional-hooks)
+[Quick start](#quick-start) · [Supported agents](#agent-compatibility) · [Updates](#check-versions-and-update) · [Other install methods](#other-ways-to-install) · [Workflow](#how-the-skill-works) · [What’s new](#whats-new-in-0110) · [Hooks](#optional-hooks)
 
 ## Quick start
 
@@ -117,7 +117,7 @@ Copy the entire [`skills/ui-fieldwork/`](https://github.com/sungphan/ui-fieldwor
 Run `npm pack` in the UI Fieldwork checkout. Then run this from the target project, substituting the absolute path to the tarball. Append `install <target> --global` or `install <target> --project` to bypass the menu.
 
 ```sh
-npm exec --package="/absolute/path/ui-fieldwork-0.1.8.tgz" -- ui-fieldwork
+npm exec --package="/absolute/path/ui-fieldwork-0.1.10.tgz" -- ui-fieldwork
 ```
 
 ## How the skill works
@@ -137,6 +137,17 @@ Example requests:
 - **Audit:** “Review this screen with dense content and a narrow viewport. Rank findings by their effect on the user’s task and explain how to retest.”
 
 Read the [complete skill instructions](https://github.com/sungphan/ui-fieldwork/blob/main/skills/ui-fieldwork/SKILL.md) for the workflow and interaction contracts.
+
+## What’s new in 0.1.10
+
+Version `0.1.10` republishes `0.1.9` so the README displays on npm. It has no functional changes.
+
+## What’s new in 0.1.9
+
+- **Mockups stay off the page.** The skill now treats a mockup and page artwork as separate images, so a generated mockup is not pasted into the interface. If an image cannot be generated or saved, the agent continues from the written plan.
+- **Browser checks.** The agent looks for an installed Chrome, Edge or Chromium and tries to launch it before reporting a browser as unavailable.
+- **`slop-check`.** It now works when the skill is installed through a symlink, and recognizes Inter in CSS variables, `next/font`, JSX and Tailwind config, purple `oklch` gradients and arrow icons.
+- **Stop hook.** A pending verification line is recognized even when notes follow it.
 
 ## What’s new in 0.1.8
 

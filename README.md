@@ -117,7 +117,7 @@ Copy the entire [`skills/ui-fieldwork/`](https://github.com/sungphan/ui-fieldwor
 Run `npm pack` in the UI Fieldwork checkout. Then run this from the target project, substituting the absolute path to the tarball. Append `install <target> --global` or `install <target> --project` to bypass the menu.
 
 ```sh
-npm exec --package="/absolute/path/ui-fieldwork-0.1.8.tgz" -- ui-fieldwork
+npm exec --package="/absolute/path/ui-fieldwork-0.1.9.tgz" -- ui-fieldwork
 ```
 
 ## How the skill works
@@ -137,6 +137,13 @@ Example requests:
 - **Audit:** “Review this screen with dense content and a narrow viewport. Rank findings by their effect on the user’s task and explain how to retest.”
 
 Read the [complete skill instructions](https://github.com/sungphan/ui-fieldwork/blob/main/skills/ui-fieldwork/SKILL.md) for the workflow and interaction contracts.
+
+## What’s new in 0.1.9
+
+- **Mockups stay off the page.** The skill now treats a mockup and page artwork as separate images, so a generated mockup is not pasted into the interface. If an image cannot be generated or saved, the agent continues from the written plan.
+- **Browser checks.** The agent looks for an installed Chrome, Edge or Chromium and tries to launch it before reporting a browser as unavailable.
+- **`slop-check`.** It now works when the skill is installed through a symlink, and recognizes Inter in CSS variables, `next/font`, JSX and Tailwind config, purple `oklch` gradients and arrow icons.
+- **Stop hook.** A pending verification line is recognized even when notes follow it.
 
 ## What’s new in 0.1.8
 
@@ -178,14 +185,14 @@ Installing or updating the skill never enables hooks. Review a hook before trust
 
 ### Pending-verification Stop hook (Codex and Claude Code)
 
-When the assistant ends its handoff with a plain-text `UI verification: pending — …` line, the hook requests one continuation so it can try the outstanding check. Verification is performed by the agent using the project's tools.
+When the last verification line in the assistant's handoff is a plain-text `UI verification: pending — …`, the hook requests one continuation so it can try the outstanding check. Verification is performed by the agent using the project's tools.
 
 - **Codex:** copy [codex-hooks.json](https://github.com/sungphan/ui-fieldwork/blob/main/examples/codex-hooks.json) to `.codex/hooks.json` or merge its Stop entry. The example works when Codex starts at the project root; otherwise use the absolute script path. [Codex Hooks](https://developers.openai.com/codex/hooks)
 - **Claude Code:** merge the `Stop` entry from [claude-settings.json](https://github.com/sungphan/ui-fieldwork/blob/main/examples/claude-settings.json) into `.claude/settings.json`. It uses `${CLAUDE_PROJECT_DIR}`, so it works from any subdirectory. For a global install, point it at `~/.claude/skills/ui-fieldwork/scripts/stop-hook.mjs`. [Claude Code hooks](https://code.claude.com/docs/en/hooks)
 
 Existing Codex entries that call `scripts/codex-stop.mjs` keep working; that file now forwards to `stop-hook.mjs`.
 
-Use `pending` only for a runnable, in-scope check. Put it on the last line in plain text, outside quoted examples and code blocks. Use `partial` when some checks ran and a gap remains, or `unavailable` when a concrete blocker prevents the check. The continuation guard uses the `stop_hook_active` field both clients send. The hook reads the assistant's pending marker; it does not run UI tests, inspect screenshots or certify that a reported check passed.
+Use `pending` only for a runnable, in-scope check. Put it on its own line in plain text, outside quoted examples and code blocks. Notes may follow it; if there are several `UI verification:` lines, the last one counts. Use `partial` when some checks ran and a gap remains, or `unavailable` when a concrete blocker prevents the check. The continuation guard uses the `stop_hook_active` field both clients send. The hook reads the assistant's pending marker; it does not run UI tests, inspect screenshots or certify that a reported check passed.
 
 ### Generated-UI defaults check (`slop-check`)
 

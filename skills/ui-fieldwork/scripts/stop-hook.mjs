@@ -8,14 +8,16 @@ try {
 }
 
 function hasPendingCheck(message) {
-  const lines = message.trimEnd().split(/\r?\n/);
-  const last = lines.pop();
-  if (!/^UI verification: pending[ \t]*—[ \t]*\S.*$/i.test(last)) return false;
-
+  // Agents often add notes after the evidence line, so the last status outside code fences decides.
+  let status = '';
   let fence;
-  for (const line of lines) {
+  for (const line of message.split(/\r?\n/)) {
     const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
-    if (!marker) continue;
+    if (!marker) {
+      const text = line.replaceAll('**', '');
+      if (!fence && /^UI verification:/i.test(text)) status = text;
+      continue;
+    }
     const [, delimiter, suffix] = marker;
     if (fence) {
       if (delimiter[0] === fence[0] && delimiter.length >= fence.length && !suffix.trim()) fence = undefined;
@@ -23,7 +25,7 @@ function hasPendingCheck(message) {
       fence = delimiter;
     }
   }
-  return !fence;
+  return /^UI verification: pending[ \t]*—[ \t]*\S/i.test(status);
 }
 
 if (

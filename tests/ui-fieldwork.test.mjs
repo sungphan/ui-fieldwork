@@ -1,10 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { access, chmod, readFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { access, chmod, readFile, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { check } from '../skills/ui-fieldwork/scripts/slop-check.mjs';
 
 const installer = fileURLToPath(new URL('../bin/install.mjs', import.meta.url));
 const hook = fileURLToPath(new URL('../skills/ui-fieldwork/scripts/stop-hook.mjs', import.meta.url));
@@ -155,7 +156,25 @@ test('Stop hook resumes only for explicit pending evidence on the first stop', (
     ...pending,
     last_assistant_message: '```text\nExample\n```\n' + pending.last_assistant_message,
   }))).decision, 'block');
+  for (const suffix of [
+    '\n\nSkipped a separate design document. Risk: the form simulates saving.',
+    '\n\n```sh\nnpm run dev\n```',
+    '\n\n```text\nUI verification: checked — example\n```',
+  ]) {
+    assert.equal(JSON.parse(run(JSON.stringify({
+      ...pending,
+      last_assistant_message: pending.last_assistant_message + suffix,
+    }))).decision, 'block', suffix);
+  }
+  assert.equal(JSON.parse(run(JSON.stringify({
+    ...pending,
+    last_assistant_message: 'UI verification: checked — desktop\n**UI verification: pending** — test mobile menu\nNotes.',
+  }))).decision, 'block');
   for (const event of [
+    { ...pending, last_assistant_message: pending.last_assistant_message + '\n**UI verification: checked** — mobile menu\nNotes.' },
+    { ...pending, last_assistant_message: 'Example:\n```text\nUI verification: pending — test mobile menu\n```\nNotes.' },
+    { ...pending, last_assistant_message: '> UI verification: pending — quoted example\nNotes.' },
+    { ...pending, last_assistant_message: 'End with UI verification: pending — when a check remains.' },
     { ...pending, last_assistant_message: '````text\n```\n' + pending.last_assistant_message },
     { ...pending, last_assistant_message: '~~~text\n' + pending.last_assistant_message },
     { ...pending, stop_hook_active: true },
@@ -258,5 +277,75 @@ test('slop-check flags generated-UI defaults and stays quiet on deliberate marku
     assert.equal(spawnSync(process.execPath, [slopCheck, '--hook'], { input: 'nope' }).status, 0);
   } finally {
     await rm(cwd, { recursive: true, force: true });
+  }
+});
+
+test('slop-check reports through a symlinked install in CLI and hook mode', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'ui-fieldwork-slop-link-'));
+  try {
+    const linked = join(cwd, 'ui-fieldwork');
+    await symlink(fileURLToPath(new URL('../skills/ui-fieldwork', import.meta.url)), linked, 'dir');
+    const script = join(linked, 'scripts', 'slop-check.mjs');
+    const page = join(cwd, 'page.html');
+    await writeFile(page, '<p>Lorem ipsum</p>');
+
+    const cli = spawnSync(process.execPath, [script, page], { encoding: 'utf8' });
+    assert.equal(cli.status, 1, cli.stderr);
+    assert.match(cli.stdout, /placeholder-copy/);
+
+    const event = { hook_event_name: 'PostToolUse', tool_input: { file_path: page } };
+    const hooked = spawnSync(process.execPath, [script, '--hook'], { input: JSON.stringify(event), encoding: 'utf8' });
+    assert.equal(hooked.status, 0, hooked.stderr);
+    assert.match(JSON.parse(hooked.stdout).hookSpecificOutput.additionalContext, /placeholder-copy/);
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
+
+test('slop-check recognizes defaults written with variables, next/font, oklch and arrow icons', () => {
+  const rules = text => check(text).map(finding => finding.rule);
+  const cases = [
+    ['inter-only', [
+      '@theme{--font-sans:"Inter",sans-serif;--font-size-base:16px;--font-weight-bold:700}body{font-family:var(--font-sans)}',
+      'import { Inter } from "next/font/google";',
+      ':root{--font-base:16px;--font-scale:clamp(1rem,2vw,2rem)}body{font-family:Inter,sans-serif}',
+      ':root{--font-smoothing:antialiased;--font-mono:"JetBrains Mono"}body{font-family:Inter}',
+      '<p style={{ fontFamily: "Inter, sans-serif", color: "red" }}/>',
+      'theme:{fontFamily:{sans:["Inter", ...defaultTheme.fontFamily.sans]}}',
+    ], [
+      '<p style={{ fontFamily: "Fraunces, serif" }}/>',
+      'theme:{fontFamily:{sans:["Inter"],display:["Fraunces"]}}',
+      ':root{--font-body:Inter;--font-display:"Fraunces"}',
+      ':root{--font-fraunces:"Fraunces"}body{font-family:Inter}',
+      ':root{--font-headline: Fraunces}body{font-family:Inter}',
+      'import { Inter, Fraunces } from "next/font/google";',
+      'import { Inter_Tight } from "next/font/google";',
+      'import { Inter } from "next/font/google";\nimport localFont from "next/font/local";',
+    ]],
+    ['purple-blue-gradient', [
+      '.a{background:linear-gradient(90deg,oklch(0.6 0.25 292),oklch(0.6 0.2 260))}',
+      '.a{background:linear-gradient(to right, oklch(62.3% 0.214 259.815), oklch(58.5% 0.233 277.117 / 80%))}',
+    ], [
+      '.a{background:linear-gradient(oklch(0.21 0.006 285.9),oklch(0.55 0.016 285.9))}',
+      '.a{background:linear-gradient(oklch(0.7 0.15 150),oklch(0.6 0.2 40))}',
+      '.a{background:linear-gradient(#fff,#eee);color:oklch(0.6 0.25 292)}',
+    ]],
+    ['arrow-links', [
+      '<a href="/a">Start <ArrowRight/></a><Button>More <ArrowRightIcon className="size-4" /></Button>',
+    ], [
+      '<button aria-label="Next"><ArrowRight/></button><button aria-label="Next photo"><ArrowRight/></button>',
+      '<a href="/a">Swap <ArrowRightLeft/></a><a href="/b">Swap <ArrowRightLeft/></a>',
+    ]],
+  ];
+  for (const [rule, flagged, quiet] of cases) {
+    for (const text of flagged) assert.ok(rules(text).includes(rule), `${rule} missed: ${text}`);
+    for (const text of quiet) assert.ok(!rules(text).includes(rule), `${rule} false positive: ${text}`);
+  }
+  assert.equal(check('\n:root{\n--font-sans:Inter}').find(finding => finding.rule === 'inter-only').line, 3);
+
+  for (const [piece, times] of [['linear-gradient(', 20_000], ['--font', 2_000], ['-', 20_000]]) {
+    const start = performance.now();
+    check(piece.repeat(times));
+    assert.ok(performance.now() - start < 2_000, `repeated ${piece} must finish well inside the 5 s hook timeout`);
   }
 });
